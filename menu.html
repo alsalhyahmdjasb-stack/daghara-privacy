@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المنيو — سوق الدغارة بإيدك</title>
+<meta name="theme-color" content="#14020F">
+<style>
+:root{--gold:linear-gradient(135deg,#FBF0C0,#E6C35C 45%,#C9A13A);--plum:#3B0730}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#F7F3EA;color:#14020F}
+header{background:radial-gradient(120% 140% at 100% 0%,rgba(212,175,55,.25),transparent 50%),linear-gradient(150deg,#14020F,#3B0730 45%,#6B1153 80%,#8E1A6C);color:#fff;padding:22px 18px 26px;border-radius:0 0 28px 28px;border-bottom:2px solid #D4AF37;text-align:center}
+header .app{font-weight:900;font-size:14px;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1{margin:8px 0 4px;font-size:26px}
+header p{margin:2px 0;opacity:.9;font-size:14px}
+.btns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.btns a{text-decoration:none;font-weight:800;font-size:14px;border-radius:14px;padding:9px 14px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(212,175,55,.6)}
+.btns a.wa{background:#16A34A;border-color:#16A34A}
+main{max-width:640px;margin:0 auto;padding:14px}
+.offer{background:var(--gold);color:#2A1A02;border-radius:16px;padding:12px;font-weight:900;text-align:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.tabs button{flex:none;border:1px solid #E6C35C;background:#fff;color:var(--plum);border-radius:999px;padding:7px 14px;font:800 13px Cairo,Tahoma,sans-serif}
+.tabs button.on{background:var(--gold);color:#2A1A02;border-color:transparent}
+.p{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:10px;margin-bottom:8px;border:1px solid rgba(212,175,55,.3);box-shadow:0 4px 12px rgba(30,10,30,.05)}
+.p img,.p .ph{width:70px;height:70px;border-radius:14px;object-fit:cover;flex:none;background:#F4EFE3;display:grid;place-items:center;font-size:30px}
+.p .t{flex:1}.p b{display:block;font-size:16px}.p small{color:#6B7280;font-weight:700}
+.p .pr{font-weight:900;color:var(--plum);white-space:nowrap;font-size:16px}
+.p.na{opacity:.5}
+.msg{text-align:center;padding:40px 10px;color:#6B7280;font-weight:800}
+.get{display:block;text-align:center;margin:18px auto 8px;max-width:360px;text-decoration:none;background:linear-gradient(135deg,#14020F,#6B1153);color:#F3DE8A;font-weight:900;border-radius:18px;padding:14px;border:1px solid #D4AF37}
+footer{text-align:center;color:#9C7A1C;font-size:12px;font-weight:800;padding:10px 0 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="app">👑 سوق الدغارة بإيدك</div>
+  <h1 id="nm">…</h1>
+  <p id="info"></p>
+  <div class="btns" id="btns"></div>
+</header>
+<main>
+  <div id="offer"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"><div class="msg">جاري تحميل المنيو…</div></div>
+  <a class="get" href="https://play.google.com/store/apps/details?id=iq.daghara.guide">📲 حمّل التطبيق — اطلب وتوصيلك لباب البيت</a>
+</main>
+<footer>سوق الدغارة بإيدك — الدليل التجاري لمدينة الدغارة</footer>
+<script>
+var KEY='AIzaSyBhpr3cwKTUAIgCv3gBS_uA6ubcPMCx15I', BASE='https://firestore.googleapis.com/v1/projects/daghara-guide/databases/(default)/documents';
+var sid=new URLSearchParams(location.search).get('s')||'';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function val(v){ if(!v) return null; if('stringValue' in v) return v.stringValue; if('integerValue' in v) return +v.integerValue; if('doubleValue' in v) return v.doubleValue; if('booleanValue' in v) return v.booleanValue; if('timestampValue' in v) return v.timestampValue; return null; }
+function obj(f){ var o={}; for(var k in (f||{})) o[k]=val(f[k]); return o; }
+function iqd(n){ return Number(n||0).toLocaleString('en-US')+' د.ع'; }
+var PRODS=[], TYPE='';
+function draw(){
+  var a=PRODS.filter(function(p){ return !TYPE||p.type===TYPE; });
+  document.getElementById('list').innerHTML=a.length?a.map(function(p){ return '<div class="p '+(p.available===false?'na':'')+'">'+(p.img?'<img src="'+p.img+'" alt="" loading="lazy">':'<div class="ph">🛍️</div>')+'<div class="t"><b>'+esc(p.name)+'</b><small>'+esc(p.type||'')+(p.available===false?' • غير متوفر حالياً':'')+'</small></div><div class="pr">'+iqd(p.price)+(p.unit?'<br><small>'+esc(p.unit)+'</small>':'')+'</div></div>'; }).join(''):'<div class="msg">لا توجد منتجات بعد</div>';
+  var types=[]; PRODS.forEach(function(p){ if(p.type&&types.indexOf(p.type)<0) types.push(p.type); });
+  document.getElementById('tabs').innerHTML=types.length>1?['<button class="'+(TYPE?'':'on')+'" data-t="">الكل</button>'].concat(types.map(function(t){ return '<button class="'+(TYPE===t?'on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'; })).join(''):'';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(b){ b.onclick=function(){ TYPE=b.getAttribute('data-t'); draw(); }; });
+}
+/* طلب بدون مفتاح أولاً، ثم بالمفتاح إذا رُفض */
+function get(url,opt){ return fetch(url,opt).then(function(r){ if(r.ok) return r; return fetch(url+(url.indexOf('?')<0?'?':'&')+'key='+KEY,opt).then(function(r2){ if(!r2.ok) throw 0; return r2; }); }); }
+function fail(m){ document.getElementById('nm').textContent='سوق الدغارة بإيدك'; document.getElementById('list').innerHTML='<div class="msg">'+m+'</div>'; }
+if(!sid) fail('رابط المنيو غير صحيح');
+else get(BASE+'/shops/'+encodeURIComponent(sid)).then(function(r){ return r.json(); }).then(function(d){
+  var s=obj(d.fields); document.title='منيو '+s.name+' — سوق الدغارة بإيدك';
+  document.getElementById('nm').textContent=s.name;
+  document.getElementById('info').innerHTML=(s.addr?'📍 '+esc(s.addr)+' — الدغارة':'')+(s.hours?'<br>🕘 '+esc(s.hours):'');
+  var ph=String(s.phone||''), wa=ph.replace(/[^\d]/g,'').replace(/^0/,'964'), b='';
+  if(ph) b+='<a href="tel:'+esc(ph)+'">📞 اتصال</a><a class="wa" href="https://wa.me/'+wa+'">💬 اطلب بالواتساب</a>';
+  if(s.lat&&s.lng) b+='<a href="https://maps.google.com/?q='+s.lat+','+s.lng+'">🧭 الموقع</a>';
+  document.getElementById('btns').innerHTML=b;
+  var today=new Date().toISOString().slice(0,10);
+  if(s.offer&&(!s.offerUntil||s.offerUntil>=today)) document.getElementById('offer').innerHTML='<div class="offer">🎁 '+esc(s.offer)+'</div>';
+  return get(BASE+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'products'}],where:{fieldFilter:{field:{fieldPath:'shopId'},op:'EQUAL',value:{stringValue:sid}}},limit:300}})});
+}).then(function(r){ return r.json(); }).then(function(rows){
+  PRODS=(rows||[]).filter(function(x){ return x.document; }).map(function(x){ return obj(x.document.fields); });
+  PRODS.sort(function(a,b){ return (a.type||'').localeCompare(b.type||'')||(a.available===false)-(b.available===false); });
+  draw();
+}).catch(function(){ fail('تعذّر تحميل المنيو — تأكد من الإنترنت أو أن المحل منشور'); });
+</script>
+</body>
+</html>
