@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة — سوق الدغارة بإيدك</title>
+<style>
+:root{--plum:#3B0730;--plum2:#6B1153;--gold:linear-gradient(135deg,#FBF0C0,#E6C35C 45%,#C9A13A);--ln:#EADFC4;--bg:#F7F3EA;--ink:#14020F;--mut:#6B7280}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:radial-gradient(120% 160% at 100% 0%,rgba(212,175,55,.25),transparent 50%),linear-gradient(150deg,#14020F,#3B0730 50%,#6B1153);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #D4AF37}
+header h1{margin:0;font-size:21px;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+header .sp{flex:1}header small{opacity:.85}
+header button{border:1px solid rgba(212,175,55,.7);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:7px 14px;font:700 14px inherit;cursor:pointer;font-family:inherit}
+nav{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--ln);background:#fff;border-radius:12px 12px 0 0;padding:10px 16px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:var(--plum)}
+nav button.on{background:var(--gold);color:#2A1A02;border-color:transparent}
+nav .b{background:#DC2626;color:#fff;border-radius:9px;padding:0 7px;font-size:12px;margin-right:4px}
+main{padding:0 22px 40px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:0 16px 16px 16px;padding:18px;min-height:300px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.kpi{border-radius:16px;padding:16px;background:var(--bg);border:1px solid var(--ln)}
+.kpi b{display:block;font-size:30px;color:var(--plum)}.kpi span{color:var(--mut);font-weight:700}
+.kpi.warn b{color:#B91C1C}.kpi.ok b{color:#15803D}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:9px 8px;border-bottom:1px solid #F1EADB;text-align:right;vertical-align:middle}
+th{background:#FBF7EE;font-size:13px;color:var(--plum);position:sticky;top:0}
+tr:hover td{background:#FFFDF7}
+.btn{border:none;border-radius:9px;padding:6px 11px;font:800 13px inherit;font-family:inherit;cursor:pointer;background:#F4EFE3;color:var(--plum);margin:2px}
+a.btn{text-decoration:none;display:inline-block}
+.btn.g{background:#DCFCE7;color:#166534}.btn.r{background:#FEE2E2;color:#991B1B}.btn.y{background:var(--gold);color:#2A1A02}.btn.p{background:var(--plum);color:#fff}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800;background:#F4EFE3}
+.tag.paid{background:#DCFCE7;color:#166534}.tag.late{background:#FEE2E2;color:#991B1B}.tag.due{background:#FEF3C7;color:#92400E}.tag.off{background:#E5E7EB;color:#374151}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font:600 14px inherit;font-family:inherit;background:#fff}
+.login{max-width:380px;margin:60px auto;background:#fff;border-radius:20px;padding:26px;border:1px solid var(--ln);box-shadow:0 12px 30px rgba(59,7,48,.12)}
+.login h2{margin-top:0;color:var(--plum)}.login input{width:100%;margin-bottom:10px}
+.login button{width:100%;padding:11px;font-size:16px}
+.err{color:#B91C1C;font-weight:800;min-height:22px}
+.muted{color:var(--mut);font-weight:700;font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--plum);color:#F3DE8A;padding:10px 18px;border-radius:12px;font-weight:800;display:none;z-index:9}
+h3{color:var(--plum);margin:6px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>👑 لوحة إدارة سوق الدغارة بإيدك</h1><span class="sp"></span><small id="who"></small><button id="out" style="display:none">خروج</button></header>
+
+<div id="loginBox" class="login">
+  <h2>🔐 دخول الإدارة</h2>
+  <p class="muted">نفس البريد وكلمة المرور التي تدخل بها «وضع الإدارة» في التطبيق</p>
+  <input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr">
+  <input id="pw" type="password" placeholder="كلمة المرور" dir="ltr">
+  <div class="err" id="lerr"></div>
+  <button class="btn p" id="lgo">دخول</button>
+</div>
+
+<div id="app" style="display:none">
+  <nav id="tabs"></nav>
+  <main><div class="card" id="view"></div></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBhpr3cwKTUAIgCv3gBS_uA6ubcPMCx15I",authDomain:"daghara-guide.firebaseapp.com",projectId:"daghara-guide",storageBucket:"daghara-guide.firebasestorage.app",messagingSenderId:"40152851172",appId:"1:40152851172:web:a6fbd04bb16884d49702f1"});
+const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.FieldValue;
+const ADMIN_UID='fIqAcAGUNbYJSPrtnfbcL0UnpZC2';
+const CATN={food:'مطاعم',tea:'محال الشاي',cafe:'مقاهي',sweets:'حلويات',market:'أسواق ومواد غذائية',butcher:'قصابون ولحوم',chicken:'دجاج',veg:'خضار وفواكه',fish:'أسماك',dairy:'ألبان وأجبان',pickles:'طرشي ومخللات',bakery:'أفران ومخابز',clothes:'ملابس وأحذية',perfume:'عطور',gold:'ذهب ومجوهرات',salon:'حلاقة رجالية',ladies:'صالونات نسائية',mobile:'موبايلات وإلكترونيات',elec:'كهربائيات وأجهزة منزلية',repair:'تصليح ثلاجات وأجهزة',cars:'سيارات وتصليح',furniture:'أثاث ومفروشات',build:'مواد بناء',pharmacy:'صيدليات',doctor:'عيادات وأطباء',law:'محامون ومكاتب قانونية',gov:'دوائر وخدمات',services:'مكتبات وخدمات'};
+const AR_MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const PAY_M={zain:'📲 زين كاش',qi:'💳 كي كارد',cash:'💵 نقداً'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const iqd=n=>(Number(n)||0).toLocaleString('en-US')+' د.ع';
+const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const ymLabel=ym=>{ const [y,m]=ym.split('-'); return AR_MONTHS[+m-1]+' '+y; };
+const ymAdd=(ym,n)=>{ const [y,m]=ym.split('-').map(Number); return ymOf(new Date(y,m-1+n,1)); };
+const today=()=>new Date().toISOString().slice(0,10);
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none',2600); }
+
+let SHOPS=[], SUBS={dueDay:1,grace:4,items:{}}, CLAIMS=[], EVENTS=[], BANNERS=[], DONORS=[], COURIERS=[], APPCFG={}, TAB='home', Q='';
+
+function subStatus(it,ym){
+  const pay=it.payments||{};
+  if(it.active===false && !pay[ym]) return {k:'off',t:'⏸ موقوف'};
+  if(it.start && ym<it.start) return {k:'none',t:'🎁 الشهر المجاني'};
+  if(pay[ym]) return {k:'paid',t:'✅ مدفوع '+(pay[ym].at||'')};
+  const now=ymOf(new Date()); if(ym>now) return {k:'due',t:'🗓 لم يحن'};
+  const day=new Date().getDate(), due=+SUBS.dueDay||1, g=+SUBS.grace||0;
+  if(it.start && ym===it.start && ym===now) return {k:'due',t:'⏳ مستحق — أول شهر'};
+  if(ym<now || day>due+g) return {k:'late',t:'🔴 متأخر'};
+  return {k:'due',t:'⏳ مستحق حتى يوم '+(due+g)};
+}
+function pubOf(k,it){ const paid={}; Object.entries(it.payments||{}).forEach(([m,p])=>paid[m]={at:p.at||'',method:p.method||''});
+  return {kind:it.kind||'shop',ref:it.ref||k,owner:it.owner||'',name:it.name||'',fee:+it.fee||0,start:it.start||'',active:it.active!==false,paid,dueDay:+SUBS.dueDay||1,grace:+(SUBS.grace??4)}; }
+async function saveSubs(msg){
+  await db.collection('config').doc('subs').set(SUBS);
+  const e=Object.entries(SUBS.items||{});
+  for(let i=0;i<e.length;i+=400){ const b=db.batch(); e.slice(i,i+400).forEach(([k,it])=>b.set(db.collection('subpub').doc(k),pubOf(k,it))); await b.commit(); }
+  if(msg) toast(msg);
+}
+const subName=(k,it)=> (it.kind||'shop')==='courier' ? '🛵 '+((COURIERS.find(c=>c.id===(it.ref||k.slice(2)))||{}).name||it.name||'مندوب') : '🏪 '+((SHOPS.find(s=>s.id===k)||{}).name||it.name||'محل');
+
+async function loadAll(){
+  $('view').innerHTML='<p class="muted">جاري التحميل…</p>';
+  const g=async(f,d)=>{ try{ return await f(); }catch(e){ console.error(e); return d; } };
+  const [sh,sb,cl,ev,bn,dn,cr,ap]=await Promise.all([
+    g(async()=>(await db.collection('shops').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
+    g(async()=>{ const d=await db.collection('config').doc('subs').get(); return d.exists?d.data():{}; },{}),
+    g(async()=>(await db.collection('payclaims').where('status','==','pending').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
+    g(async()=>(await db.collection('events').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
+    g(async()=>(await db.collection('banners').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
+    g(async()=>(await db.collection('donors').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
+    g(async()=>(await db.collection('couriers').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
+    g(async()=>{ const d=await db.collection('config').doc('app').get(); return d.exists?d.data():{}; },{})
+  ]);
+  SHOPS=sh; SUBS={dueDay:sb.dueDay||1,grace:(sb.grace??4),items:sb.items||{}}; CLAIMS=cl; EVENTS=ev; BANNERS=bn; DONORS=dn; COURIERS=cr; APPCFG=ap;
+  render();
+}
+
+function tabs(){
+  const pend=SHOPS.filter(s=>s.status!=='approved').length, evp=EVENTS.filter(e=>e.status==='pending').length;
+  const T=[['home','📊 الملخص',0],['shops','🏪 المحلات',pend],['subs','💳 الاشتراكات',CLAIMS.length],['events','🎉 الفعاليات',evp],['banners','📢 البانرات',0],['donors','🩸 المتبرعون',0],['news','🔔 إشعار للجميع',0]];
+  $('tabs').innerHTML=T.map(([k,n,b])=>`<button class="${TAB===k?'on':''}" data-t="${k}">${n}${b?`<span class="b">${b}</span>`:''}</button>`).join('')+'<button data-t="reload">🔄 تحديث</button>';
+  $('tabs').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{ if(x.dataset.t==='reload') return loadAll(); TAB=x.dataset.t; Q=''; render(); });
+}
+
+function render(){ tabs(); ({home:vHome,shops:vShops,subs:vSubs,events:vEvents,banners:vBanners,donors:vDonors,news:vNews})[TAB](); }
+
+function vHome(){
+  const ym=ymOf(new Date()), items=Object.entries(SUBS.items);
+  const st=items.map(([k,it])=>subStatus(it,ym).k);
+  const paid=items.filter(([k,it])=>subStatus(it,ym).k==='paid');
+  const got=paid.reduce((s,[k,it])=>s+(+((it.payments||{})[ym]||{}).amount||+it.fee||0),0);
+  const exp=items.filter(([k,it])=>!['off','none'].includes(subStatus(it,ym).k)).reduce((s,[k,it])=>s+(+it.fee||0),0);
+  const K=(n,t,c)=>`<div class="kpi ${c||''}"><b>${n}</b><span>${t}</span></div>`;
+  $('view').innerHTML=`<h3>📊 ملخص ${ymLabel(ym)}</h3><div class="kpis">
+    ${K(SHOPS.filter(s=>s.status==='approved').length,'محل منشور')}
+    ${K(SHOPS.filter(s=>s.status!=='approved').length,'محل بانتظار الموافقة',SHOPS.some(s=>s.status!=='approved')?'warn':'')}
+    ${K(SHOPS.filter(s=>s.vip).length,'👑 باقة ذهبية')}
+    ${K(items.length,'مشترك (محلات ومندوبون)')}
+    ${K(st.filter(x=>x==='paid').length,'✅ دفعوا هذا الشهر','ok')}
+    ${K(st.filter(x=>x==='late').length,'🔴 متأخرون',st.includes('late')?'warn':'')}
+    ${K(iqd(got),'المحصَّل هذا الشهر','ok')}
+    ${K(iqd(exp),'المتوقَّع هذا الشهر')}
+    ${K(CLAIMS.length,'🔔 دفعات بانتظار تأكيدك',CLAIMS.length?'warn':'')}
+    ${K(EVENTS.filter(e=>e.status==='pending').length,'فعاليات بانتظار المراجعة')}
+    ${K(DONORS.length,'🩸 متبرع دم')}
+    ${K(BANNERS.filter(b=>!b.until||b.until>=today()).length,'📢 بانر فعّال')}
+  </div>`;
+}
+
+function vShops(){
+  const q=Q.trim(); let L=SHOPS.filter(s=>!q||(s.name||'').includes(q)||(s.phone||'').includes(q));
+  L.sort((a,b)=>(a.status==='approved'?1:0)-(b.status==='approved'?1:0)||(b.vip?1:0)-(a.vip?1:0)||(a.name||'').localeCompare(b.name||''));
+  $('view').innerHTML=`<div class="tools"><h3 style="margin:0">🏪 المحلات (${SHOPS.length})</h3><input id="q" placeholder="🔎 بحث بالاسم أو الهاتف" value="${esc(Q)}"></div>
+   <table><tr><th>المحل</th><th>القسم</th><th>الهاتف</th><th>الحالة</th><th>الاشتراك</th><th>إجراءات</th></tr>
+   ${L.map(s=>{ const it=SUBS.items[s.id]; const ss=it?subStatus(it,ymOf(new Date())):null;
+     return `<tr><td><b>${esc(s.name)}</b>${s.vip?' <span class="tag" style="background:#FEF3C7">👑 ذهبي</span>':s.feat?' <span class="tag">⭐ مميز</span>':''}<br><span class="muted">${esc(s.addr||'')}</span></td>
+      <td>${esc(CATN[s.cat]||s.cat||'')}</td><td dir="ltr">${esc(s.phone||'')}</td>
+      <td>${s.status==='approved'?'<span class="tag paid">منشور</span>':'<span class="tag due">بانتظار</span>'}</td>
+      <td>${ss?`<span class="tag ${ss.k}">${ss.t}</span>`:'<span class="muted">—</span>'}</td>
+      <td>${s.status!=='approved'?`<button class="btn g" data-a="approve" data-id="${s.id}">✔ نشر</button>`:''}
+        <button class="btn" data-a="feat" data-id="${s.id}">${s.feat?'☆ إلغاء التمييز':'⭐ تمييز'}</button>
+        <button class="btn y" data-a="vip" data-id="${s.id}">${s.vip?'✕ الذهبية':'👑 ذهبية'}</button>
+        ${!it&&s.status==='approved'?`<button class="btn p" data-a="sub" data-id="${s.id}">➕ اشتراك</button>`:''}</td></tr>`; }).join('')}</table>`;
+  $('q').oninput=e=>{ Q=e.target.value; const p=e.target.selectionStart; vShops(); $('q').focus(); $('q').setSelectionRange(p,p); };
+  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const s=SHOPS.find(x=>x.id===b.dataset.id); if(!s) return;
+    try{
+      if(b.dataset.a==='approve'){ await db.collection('shops').doc(s.id).update({status:'approved'}); s.status='approved'; toast('✔ نُشر المحل'); }
+      if(b.dataset.a==='feat'){ await db.collection('shops').doc(s.id).update({feat:!s.feat}); s.feat=!s.feat; toast('حُفظ'); }
+      if(b.dataset.a==='vip'){ const on=!s.vip; await db.collection('shops').doc(s.id).update(on?{vip:true,feat:true}:{vip:false}); s.vip=on; if(on) s.feat=true;
+        const it=SUBS.items[s.id]; if(it){ it.fee=on?25000:10000; it.plan=on?'gold':'basic'; await saveSubs(); } toast(on?'👑 فُعّلت الباقة الذهبية':'أُلغيت الباقة الذهبية'); }
+      if(b.dataset.a==='sub'){ const owner=prompt('اسم صاحب المحل:',''); if(owner===null) return; const fee=+prompt('المبلغ الشهري (دينار):','10000')||10000;
+        const free=confirm('هل الشهر الأول مجاني؟ (موافق = نعم)'); const now=ymOf(new Date());
+        SUBS.items[s.id]={kind:'shop',ref:s.id,name:s.name||'',owner:owner.trim().slice(0,60),fee,phone:s.phone||'',start:free?ymAdd(now,1):now,active:true,payments:{}};
+        await saveSubs('➕ أُضيف الاشتراك'); }
+      vShops();
+    }catch(e){ console.error(e); toast('تعذّر الحفظ: '+(e.code||'')); } });
+}
+
+function vSubs(){
+  const ym=ymOf(new Date()), rows=Object.entries(SUBS.items).sort((a,b)=>{ const o={late:0,due:1,paid:2,none:3,off:4}; return o[subStatus(a[1],ym).k]-o[subStatus(b[1],ym).k]; });
+  $('view').innerHTML=`<div class="grid2"><div>
+    <h3>🔔 دفعات بانتظار تأكيدك (${CLAIMS.length})</h3>
+    ${CLAIMS.length?`<table><tr><th>المشترك</th><th>الشهر</th><th>المبلغ</th><th>الطريقة / رقم العملية</th><th></th></tr>${CLAIMS.map(c=>`<tr><td><b>${esc(c.name||'')}</b><br><span class="muted">${esc(c.owner||'')}</span></td><td>${ymLabel(c.ym)}</td><td>${iqd(c.amount)}</td><td>${PAY_M[c.method]||c.method}<br><b dir="ltr">${esc(c.txn)}</b></td>
+      <td><button class="btn g" data-c="ok" data-id="${c.id}">✔ وصلني</button><button class="btn r" data-c="no" data-id="${c.id}">✕ لم يصل</button></td></tr>`).join('')}</table>`:'<p class="muted">لا توجد دفعات معلّقة 👍</p>'}
+    </div><div>
+    <h3>⚙️ إعدادات التسديد</h3>
+    <div class="tools">من يوم <input id="dd" type="number" min="1" max="28" value="${SUBS.dueDay}" style="width:70px"> + سماح <input id="gr" type="number" min="0" max="25" value="${SUBS.grace}" style="width:70px"> أيام <button class="btn p" id="sv">حفظ</button></div>
+    <p class="muted">الدفع من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)} من كل شهر</p>
+    </div></div>
+    <h3 style="margin-top:18px">💳 كل المشتركين — ${ymLabel(ym)}</h3>
+    <table><tr><th>المشترك</th><th>صاحب الاشتراك</th><th>المبلغ</th><th>الحالة</th><th>واتساب</th><th>إجراءات</th></tr>
+    ${rows.map(([k,it])=>{ const s=subStatus(it,ym), wa=String(it.phone||'').replace(/[^\d]/g,'').replace(/^0/,'964');
+      const msg=encodeURIComponent(`السلام عليكم 🌷\nتذكير بالاشتراك الشهري في تطبيق سوق الدغارة بإيدك عن شهر ${ymLabel(ym)}: ${iqd(it.fee)}\nالتسديد من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)}، من داخل التطبيق ← 💳 اشتراكي. شكراً لثقتكم 💚`);
+      return `<tr><td><b>${esc(subName(k,it))}</b></td><td>${esc(it.owner||'')}</td><td>${iqd(it.fee)}</td><td><span class="tag ${s.k}">${s.t}</span></td>
+       <td>${wa?`<a class="btn" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">💬 تذكير</a>`:''}</td>
+       <td>${s.k!=='paid'&&s.k!=='none'?`<button class="btn g" data-p="${k}">💵 سُدِّد يدوياً</button>`:''}<button class="btn" data-f="${k}">✏️ المبلغ</button><button class="btn" data-o="${k}">${it.active===false?'▶ تفعيل':'⏸ إيقاف'}</button></td></tr>`; }).join('')}</table>`;
+  $('sv').onclick=async()=>{ SUBS.dueDay=Math.min(28,Math.max(1,+$('dd').value||1)); SUBS.grace=Math.min(25,Math.max(0,+$('gr').value||0)); try{ await saveSubs('حُفظت الإعدادات'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } };
+  $('view').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{ const c=CLAIMS.find(x=>x.id===b.dataset.id); if(!c) return;
+    try{ if(b.dataset.c==='ok'){ const it=SUBS.items[c.key]; if(it){ it.payments=it.payments||{}; it.payments[c.ym]={amount:+c.amount||+it.fee||0,at:today(),method:c.method,txn:c.txn}; await saveSubs(); } }
+      await db.collection('payclaims').doc(c.id).update({status:b.dataset.c==='ok'?'ok':'rejected'}); CLAIMS=CLAIMS.filter(x=>x.id!==c.id); toast(b.dataset.c==='ok'?'✔ تأكّد التسديد':'رُفض'); vSubs(); }
+    catch(e){ console.error(e); toast('تعذّر الحفظ'); } });
+  $('view').querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ const it=SUBS.items[b.dataset.p]; if(!confirm('تسجيل دفعة شهر '+ymLabel(ym)+' ('+iqd(it.fee)+')؟')) return;
+    it.payments=it.payments||{}; it.payments[ym]={amount:+it.fee||0,at:today(),method:'cash'}; try{ await saveSubs('✔ سُجّلت الدفعة'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } });
+  $('view').querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{ const it=SUBS.items[b.dataset.f]; const v=prompt('المبلغ الشهري الجديد:',it.fee); if(v===null) return; it.fee=Math.max(0,Math.round(+v||0)); try{ await saveSubs('حُفظ المبلغ'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } });
+  $('view').querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{ const it=SUBS.items[b.dataset.o]; it.active=it.active===false; try{ await saveSubs(it.active?'▶ فُعّل':'⏸ أُوقف'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } });
+}
+
+function vEvents(){
+  const K={event:'🎉 فعالية',charity:'🤲 خيري',condolence:'🖤 فاتحة'};
+  const L=[...EVENTS].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(b.date||'').localeCompare(String(a.date||'')));
+  $('view').innerHTML=`<h3>🎉 الفعاليات والخير والفاتحة (${EVENTS.length})</h3><table><tr><th>العنوان</th><th>النوع</th><th>التاريخ</th><th>المكان</th><th>التفاصيل</th><th>الحالة</th><th></th></tr>
+   ${L.map(e=>`<tr><td><b>${esc(e.title)}</b></td><td>${K[e.kind]||''}</td><td>${esc(e.date||'')}</td><td>${esc(e.place||'')}</td><td class="muted">${esc(e.desc||'')}${e.phone?'<br>📞 '+esc(e.phone):''}</td>
+    <td>${e.status==='pending'?'<span class="tag due">بانتظار</span>':'<span class="tag paid">منشور</span>'}</td>
+    <td>${e.status==='pending'?`<button class="btn g" data-e="ok" data-id="${e.id}">✔ نشر</button>`:''}<button class="btn r" data-e="del" data-id="${e.id}">🗑</button></td></tr>`).join('')}</table>`;
+  $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.id;
+    try{ if(b.dataset.e==='ok'){ await db.collection('events').doc(id).update({status:'approved'}); EVENTS.find(x=>x.id===id).status='approved'; }
+      else { if(!confirm('حذف نهائي؟')) return; await db.collection('events').doc(id).delete(); EVENTS=EVENTS.filter(x=>x.id!==id); }
+      toast('تم'); render(); }catch(e){ toast('تعذّر الحفظ'); } });
+}
+
+function vBanners(){
+  const opts=SHOPS.filter(s=>s.status==='approved').map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('view').innerHTML=`<h3>📢 بانرات الإعلانات</h3>
+   <table><tr><th>البانر</th><th>المحل</th><th>حتى</th><th></th></tr>${BANNERS.map(b=>`<tr><td>${b.img?`<img src="${b.img}" style="height:46px;border-radius:8px;vertical-align:middle;margin-left:8px">`:esc(b.ico||'📢')} <b>${esc(b.text)}</b><br><span class="muted">${esc(b.sub||'')}</span></td>
+    <td>${esc((SHOPS.find(s=>s.id===b.shopId)||{}).name||'—')}</td><td>${esc(b.until||'')}${b.until&&b.until<today()?' <span class="tag late">منتهٍ</span>':''}</td><td><button class="btn r" data-b="${b.id}">🗑 حذف</button></td></tr>`).join('')}</table>
+   <h3 style="margin-top:18px">➕ بانر جديد</h3>
+   <div class="tools"><input id="bt" maxlength="40" placeholder="العنوان"><input id="bs" maxlength="70" placeholder="السطر الثاني" style="min-width:260px"><input id="bi" maxlength="4" value="📢" style="width:60px">
+    <select id="bsh"><option value="">— بدون محل —</option>${opts}</select><input id="bd" type="number" min="1" max="90" value="7" style="width:80px"> يوم <button class="btn p" id="badd">نشر</button></div>`;
+  $('view').querySelectorAll('[data-b]').forEach(x=>x.onclick=async()=>{ if(!confirm('حذف البانر؟')) return; try{ await db.collection('banners').doc(x.dataset.b).delete(); BANNERS=BANNERS.filter(b=>b.id!==x.dataset.b); vBanners(); }catch(e){ toast('تعذّر الحذف'); } });
+  $('badd').onclick=async()=>{ const t=$('bt').value.trim(); if(t.length<2){ toast('اكتب العنوان'); return; }
+    const d={text:t,sub:$('bs').value.trim(),ico:$('bi').value.trim()||'📢',shopId:$('bsh').value,until:new Date(Date.now()+Math.min(90,Math.max(1,+$('bd').value||7))*864e5).toISOString().slice(0,10),img:''};
+    try{ const r=await db.collection('banners').add(d); BANNERS.unshift({id:r.id,...d}); toast('📢 نُشر'); vBanners(); }catch(e){ toast('تعذّر النشر'); } };
+}
+
+function vDonors(){
+  const B=['O+','O-','A+','A-','B+','B-','AB+','AB-'];
+  $('view').innerHTML=`<h3>🩸 متبرعو الدم (${DONORS.length})</h3>
+   <div class="tools">${B.map(b=>`<span class="tag" dir="ltr">${b}: ${DONORS.filter(d=>d.blood===b).length}</span>`).join(' ')}</div>
+   <table><tr><th>الاسم</th><th>الفصيلة</th><th>الهاتف</th><th>المنطقة</th><th>الحالة</th><th></th></tr>
+   ${DONORS.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td dir="ltr"><b>${esc(d.blood)}</b></td><td dir="ltr">${esc(d.phone)}</td><td>${esc(d.area||'')}</td><td>${d.avail?'<span class="tag paid">متاح</span>':'<span class="tag off">غير متاح</span>'}</td><td><button class="btn r" data-d="${d.id}">🗑</button></td></tr>`).join('')}</table>`;
+  $('view').querySelectorAll('[data-d]').forEach(x=>x.onclick=async()=>{ if(!confirm('حذف المتبرع من القائمة؟')) return; try{ await db.collection('donors').doc(x.dataset.d).delete(); DONORS=DONORS.filter(d=>d.id!==x.dataset.d); vDonors(); }catch(e){ toast('تعذّر الحذف'); } });
+}
+
+function vNews(){
+  const a=Array.isArray(APPCFG.news)?APPCFG.news:[];
+  $('view').innerHTML=`<h3>🔔 إشعار لكل مستخدمي التطبيق</h3>
+   <p class="muted">يظهر في جرس التطبيق، ويصل كإشعار حقيقي على موبايلات الجميع بعد تفعيل خادم الإشعارات.</p>
+   <textarea id="nt" maxlength="160" rows="3" style="width:100%" placeholder="مثال: 🎉 افتتاح محل جديد في الدغارة — خصم 20% اليوم فقط"></textarea>
+   <p><button class="btn y" id="ns">📢 إرسال للجميع</button></p>
+   <h3>الإشعارات الحالية</h3>${a.length?a.map((x,i)=>`<div class="kpi" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span style="color:var(--ink)">📢 ${esc(x.text)}</span><button class="btn r" data-n="${i}">✕</button></div>`).join(''):'<p class="muted">لا يوجد</p>'}`;
+  $('ns').onclick=async()=>{ const t=$('nt').value.trim(); if(!t){ toast('اكتب نص الإشعار'); return; } if(!confirm('سيصل الإشعار لكل المستخدمين. إرسال؟')) return;
+    const n=[{id:Date.now().toString(36),text:t.slice(0,160),at:Date.now()},...a].slice(0,10);
+    try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; toast('📢 أُرسل'); vNews(); }catch(e){ toast('تعذّر الإرسال'); } };
+  $('view').querySelectorAll('[data-n]').forEach(x=>x.onclick=async()=>{ const n=a.filter((_,i)=>i!==+x.dataset.n); try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; vNews(); }catch(e){ toast('تعذّر الحذف'); } });
+}
+
+$('lgo').onclick=async()=>{ $('lerr').textContent=''; try{ await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value); }catch(e){ $('lerr').textContent='تعذّر الدخول — تأكد من البريد وكلمة المرور'; } };
+$('pw').onkeydown=e=>{ if(e.key==='Enter') $('lgo').click(); };
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  const ok=u&&u.uid===ADMIN_UID;
+  $('loginBox').style.display=ok?'none':''; $('app').style.display=ok?'':'none'; $('out').style.display=u?'':'none';
+  $('who').textContent=u?(u.email||''):'';
+  if(u&&!ok) $('lerr').textContent='هذا الحساب ليس حساب الإدارة';
+  if(ok) loadAll();
+});
+</script>
+</body>
+</html>
