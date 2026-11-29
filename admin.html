@@ -42,6 +42,29 @@ input,select,textarea{border:1px solid var(--ln);border-radius:10px;padding:8px 
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--plum);color:#F3DE8A;padding:10px 18px;border-radius:12px;font-weight:800;display:none;z-index:9}
 h3{color:var(--plum);margin:6px 0 8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+/* ===== تنسيق شاشة الموبايل (CSS فقط) ===== */
+@media(max-width:640px){
+  body{font-size:14px}
+  header{padding:10px 12px;gap:8px}
+  header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  header .sp,header small{display:none}
+  header button{padding:6px 10px;font-size:13px;flex:0 0 auto}
+  nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 0;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;white-space:nowrap;padding:9px 12px;font-size:13px}
+  main{padding:0 12px 30px}
+  .card{padding:12px;border-radius:0 12px 12px 12px}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:12px;border-radius:12px}
+  .kpi b{font-size:22px;word-break:break-word}
+  .kpi span{font-size:12.5px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  td .muted{white-space:normal}
+  .tools{gap:6px}
+  .tools input:not([type=number]),.tools select,textarea{width:100%!important;min-width:0!important}
+  input,select,textarea{font-size:16px}
+  .login{margin:24px 12px;padding:20px}
+}
 </style>
 </head>
 <body>
