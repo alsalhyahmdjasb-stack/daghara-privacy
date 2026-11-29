@@ -253,10 +253,19 @@ function vNews(){
    <p class="muted">يظهر في جرس التطبيق، ويصل كإشعار حقيقي على موبايلات الجميع بعد تفعيل خادم الإشعارات.</p>
    <textarea id="nt" maxlength="160" rows="3" style="width:100%" placeholder="مثال: 🎉 افتتاح محل جديد في الدغارة — خصم 20% اليوم فقط"></textarea>
    <p><button class="btn y" id="ns">📢 إرسال للجميع</button></p>
+   <h3>⚙️ رابط خادم الإشعارات (Cloudflare)</h3>
+   <div class="tools"><input id="pu" dir="ltr" style="min-width:420px" placeholder="https://daghara-push.xxxx.workers.dev" value="${esc(APPCFG.pushUrl||'')}"><button class="btn p" id="pus">حفظ</button><button class="btn" id="put">🔍 فحص الخادم</button></div>
+   <p class="muted" id="pum">${APPCFG.pushUrl?'✅ الإشعارات الحقيقية مفعّلة':'⚪ غير مفعّلة بعد — الإشعار يظهر في جرس التطبيق فقط'}</p>
    <h3>الإشعارات الحالية</h3>${a.length?a.map((x,i)=>`<div class="kpi" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span style="color:var(--ink)">📢 ${esc(x.text)}</span><button class="btn r" data-n="${i}">✕</button></div>`).join(''):'<p class="muted">لا يوجد</p>'}`;
   $('ns').onclick=async()=>{ const t=$('nt').value.trim(); if(!t){ toast('اكتب نص الإشعار'); return; } if(!confirm('سيصل الإشعار لكل المستخدمين. إرسال؟')) return;
     const n=[{id:Date.now().toString(36),text:t.slice(0,160),at:Date.now()},...a].slice(0,10);
-    try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; toast('📢 أُرسل'); vNews(); }catch(e){ toast('تعذّر الإرسال'); } };
+    try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n;
+      if(APPCFG.pushUrl){ fetch(APPCFG.pushUrl.replace(/\/$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'news',id:'app'})}).catch(()=>{}); }
+      toast('📢 أُرسل'); vNews(); }catch(e){ toast('تعذّر الإرسال'); } };
+  $('pus').onclick=async()=>{ const u=$('pu').value.trim(); if(u&&!/^https:\/\/[^\s]+$/.test(u)){ toast('الرابط يجب أن يبدأ بـ https://'); return; }
+    try{ await db.collection('config').doc('app').set({pushUrl:u},{merge:true}); APPCFG.pushUrl=u; toast('حُفظ الرابط ✔'); vNews(); }catch(e){ toast('تعذّر الحفظ'); } };
+  $('put').onclick=async()=>{ const u=$('pu').value.trim(); if(!u) return; $('pum').textContent='جاري الفحص…';
+    try{ const t=await (await fetch(u)).text(); $('pum').textContent=t; }catch(e){ $('pum').textContent='❌ تعذّر الوصول للخادم — تأكد من الرابط'; } };
   $('view').querySelectorAll('[data-n]').forEach(x=>x.onclick=async()=>{ const n=a.filter((_,i)=>i!==+x.dataset.n); try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; vNews(); }catch(e){ toast('تعذّر الحذف'); } });
 }
 
