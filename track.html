@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تتبّع — سوق الدغارة بإيدك</title>
+<!-- 🚐 ارفع هذا الملف إلى مستودع daghara-privacy بجانب invite.html ليعمل الرابط (بدون حساب):
+     طرد:          track.html?p=DGXXXXXXXX     ← يقرأ parcelTrack (حالة واتجاه وأوقات فقط)
+     مشاركة رحلتي: track.html?t=الرمز          ← يقرأ liveLoc (السيارة واللوحة والموقع المباشر) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--d:#14020F;--e:#6B1153;--g:#E5B93C;--c:#FAF6EA}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--d);font-family:Cairo,Tahoma,sans-serif;color:#1A0615;padding:16px;display:flex;justify-content:center;align-items:flex-start}
+.c{background:var(--c);border-radius:22px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.h{background:linear-gradient(135deg,var(--d),var(--e) 60%,var(--g));color:#fff;padding:20px;text-align:center}.h h1{font-size:20px;margin:6px 0 2px}.h small{opacity:.9}
+.b{padding:16px}.s{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed #DDD2B4;opacity:.45}.s.on{opacity:1;font-weight:800}.s i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#DDD2B4}.s.on i{background:var(--e);color:#fff}.s small{display:block;font-weight:400;color:#64748B}
+#map{height:320px;border-radius:14px;margin-bottom:12px;display:none}.k{font-weight:800;line-height:1.9}.m{text-align:center;color:#64748B;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="c"><div class="h"><div style="font-size:40px" id="ico">📮</div><h1 id="ttl">تتبّع</h1><small id="sub" dir="auto"></small></div><div class="b"><div id="map"></div><div id="out"><div class="m">جاري التحميل…</div></div></div></div>
+<script>
+(function(){
+  var PROJECT='daghara-guide', CITY='الدغارة', BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/';
+  var q=new URLSearchParams(location.search), p=(q.get('p')||'').toUpperCase(), t=q.get('t')||'', $=function(i){return document.getElementById(i);};
+  var val=function(v){ if(!v) return null; if('stringValue' in v) return v.stringValue; if('integerValue' in v) return +v.integerValue; if('doubleValue' in v) return v.doubleValue; if('timestampValue' in v) return Date.parse(v.timestampValue); if('mapValue' in v) return obj(v.mapValue.fields); return null; };
+  var obj=function(f){ var o={}; for(var k in f||{}) o[k]=val(f[k]); return o; };
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+  var get=function(path){ return fetch(BASE+path,{cache:'no-store'}).then(function(r){ if(r.status===404||r.status===403) return null; if(!r.ok) throw new Error(r.status); return r.json().then(function(j){ return obj(j.fields); }); }); };
+  var msg=function(x){ $('out').innerHTML='<div class="m">'+x+'</div>'; }, timer=null;
+
+  function parcel(){
+    $('ttl').textContent='تتبّع الطرد'; $('sub').textContent=p;
+    var F=[['wait','📦','بانتظار الاستلام من المرسل'],['picked','🤝','استُلم من المرسل'],['onway','🛣️','في الطريق'],['arrived','📍','وصل'],['delivered','✅','سُلِّم']];
+    get('parcelTrack/'+p).then(function(d){
+      if(!d){ msg('لا يوجد طرد بهذا الرقم'); clearInterval(timer); return; }
+      if(d.status==='cancelled'){ msg('✕ أُلغي هذا الطرد'); clearInterval(timer); return; }
+      var ci=F.findIndex(function(x){ return x[0]===d.status; }), from=d.dir==='in'?d.city:CITY, to=d.dir==='in'?CITY:d.city;
+      $('out').innerHTML='<div class="k">🛣️ من '+esc(from)+' إلى '+esc(to)+'</div>'+F.map(function(x,i){ var w=d.h&&d.h[x[0]]; return '<div class="s '+(i<=ci?'on':'')+'"><i>'+x[1]+'</i><div>'+x[2]+(w?'<small>'+new Date(w).toLocaleString('ar-IQ')+'</small>':'')+'</div></div>'; }).join('')+(d.status==='delivered'?'':'<p style="font-size:13.5px;line-height:1.8">🔐 أعطِ السائق كود الاستلام (4 أرقام) فقط بعد أن تستلم طردك بيدك.</p>');
+      if(d.status==='delivered') clearInterval(timer);
+    }).catch(function(){ msg('تعذّر التحميل — تحقق من الإنترنت'); });
+  }
+  var map=null, mk=null;
+  function trip(){
+    $('ico').textContent='🚗'; $('ttl').textContent='رحلة مباشرة';
+    get('liveLoc/'+t).then(function(d){
+      if(!d){ msg('انتهى رابط التتبّع'); $('map').style.display='none'; clearInterval(timer); return; }
+      $('sub').textContent=d.from+' ← '+d.to;
+      var s=Math.max(0,Math.round((Date.now()-d.ts)/1000)), st=d.status==='done'?'✅ انتهت الرحلة':!d.lat?'⏳ بانتظار موقع السائق':s>120?'⚠️ آخر تحديث قبل '+Math.round(s/60)+' دقيقة':'📡 مباشر الآن';
+      $('out').innerHTML='<div class="k">'+st+'<br>🧑‍✈️ السائق: '+esc(d.driver)+'<br>🚗 '+esc(d.car)+' '+esc(d.color)+'<br>🔢 اللوحة: '+esc(d.plate)+(d.lat?'<br><a href="https://maps.google.com/?q='+(+d.lat)+','+(+d.lng)+'">🗺️ افتح في خرائط Google</a>':'')+'</div>';
+      if(d.lat&&window.L){ $('map').style.display='block'; if(!map){ map=L.map('map').setView([d.lat,d.lng],15); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map); mk=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:'<div style="font-size:34px">🚗</div>',iconSize:[36,36],iconAnchor:[18,24]})}).addTo(map); } else { mk.setLatLng([d.lat,d.lng]); map.panTo([d.lat,d.lng]); } }
+      if(d.status==='done') clearInterval(timer);
+    }).catch(function(){ msg('تعذّر التحميل — تحقق من الإنترنت'); });
+  }
+  window.addEventListener('load',function(){
+    if(/^DG[A-Z2-9]{8}$/.test(p)){ parcel(); timer=setInterval(parcel,60000); }
+    else if(/^[a-z0-9]{24}$/.test(t)){ trip(); timer=setInterval(trip,15000); }
+    else msg('الرابط غير صحيح');
+  });
+})();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</body>
+</html>

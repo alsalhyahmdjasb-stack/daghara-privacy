@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دعوة — سوق الدغارة بإيدك</title>
+<!-- 👥 ارفع هذا الملف إلى مستودع daghara-privacy بجانب menu.html ليعمل الرابط:
+     https://alsalhyahmdjasb-stack.github.io/daghara-privacy/invite.html?ref=CODE -->
+<style>
+:root{--bg:#2A0622;--card:#fff;--ink:#2A0622;--gold:#C9A13A}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);font-family:Cairo,Tahoma,sans-serif;padding:16px;box-sizing:border-box}
+.c{background:var(--card);color:var(--ink);border-radius:22px;padding:26px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+h1{font-size:21px;margin:6px 0 10px}p{font-size:14.5px;line-height:1.8;margin:8px 0}
+.code{font:900 26px/1 monospace;letter-spacing:5px;background:#FDF6E3;border:2px dashed var(--gold);border-radius:14px;padding:12px;margin:14px 0}
+a.b{display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,#8E1A6C,#C9A13A);border-radius:14px;padding:14px;font-weight:800;margin-top:10px}
+a.s{background:#475569}
+small{display:block;color:#64748B;margin-top:12px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="c">
+  <div style="font-size:44px">🎁</div>
+  <h1>صديقك يدعوك إلى «سوق الدغارة بإيدك»</h1>
+  <p>كل محلات وخدمات الدغارة على الخريطة — اطلب، احجز، واجمع النقاط.</p>
+  <div class="code" id="code">——</div>
+  <a class="b" id="open" href="#">📲 افتح التطبيق</a>
+  <a class="b s" id="dl" href="#">⬇️ حمّل التطبيق</a>
+  <small>ثبّتّ التطبيق للتو؟ ارجع إلى هذه الصفحة واضغط «افتح التطبيق» مرة ثانية،<br>أو اكتب الكود في صفحة «⭐ نقاطي».</small>
+</div>
+<script>
+(function(){
+  var ref=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  document.getElementById('code').textContent=ref||'——';
+  var deep='daghara://invite?ref='+encodeURIComponent(ref);
+  var intent='intent://invite?ref='+encodeURIComponent(ref)+'#Intent;scheme=daghara;package=iq.daghara.guide;end';
+  var isAndroid=/Android/i.test(navigator.userAgent);
+  var open=document.getElementById('open');
+  var isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  open.href=isAndroid?intent:isIOS?'app/':deep;   /* iPhone: web app */
+  /* رابط التحميل: ضع رابط ملف APK أو المتجر هنا */
+  var DOWNLOAD_URL='download.html'; /* ← ضع هنا رابط تحميل APK أو المتجر */
+  if(DOWNLOAD_URL) document.getElementById('dl').href=DOWNLOAD_URL; else document.getElementById('dl').style.display='none';
+  if(ref&&isAndroid) setTimeout(function(){ location.href=intent; },400);
+})();
+</script>
+</body>
+</html>
