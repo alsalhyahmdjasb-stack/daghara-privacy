@@ -1,8 +1,8 @@
 /* ⚡ كاش نسخة الويب — يملأ build-pwa.ps1 الإصدار وقائمة الملفات تلقائياً (لا تعدّل النسخة المنشورة يدوياً).
    ملفات التطبيق: من الكاش فوراً. كل ما عداها (Firestore، الخرائط، الطقس…) يمر للشبكة كالمعتاد.
    النسخة الجديدة تُحمَّل بهدوء وتنتظر: لا تُفعَّل إلا بضغطة المستخدم أو بعد إغلاق التطبيق، حتى لا تختلط ملفات نسختين. */
-const CACHE = 'souq-pwa-4.1.0-98c010a0e5';
-const FILES = ['fonts/cairo.css', 'fonts/cairo-arabic.woff2', 'fonts/cairo-latin.woff2', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'img/kunooz.png', 'index.html', 'js/cities.js', 'js/errand.js', 'js/fastpins.js', 'js/qr.js', 'js/store.js', 'js/svc.js', 'js/techs.js', 'js/transport.js', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js', 'lib/leaflet.css', 'lib/leaflet.js', 'manifest.webmanifest', 'pwa.js'];
+const CACHE = 'souq-pwa-4.2.0-d4fd7f2913';
+const FILES = ['fonts/cairo.css', 'fonts/cairo-arabic.woff2', 'fonts/cairo-latin.woff2', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'img/kunooz.png', 'img/owner-as.png', 'index.html', 'js/cities.js', 'js/errand.js', 'js/fastpins.js', 'js/qr.js', 'js/store.js', 'js/svc.js', 'js/techs.js', 'js/transport.js', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js', 'lib/leaflet.css', 'lib/leaflet.js', 'manifest.webmanifest', 'pwa.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
