@@ -146,15 +146,18 @@
       items.forEach(function (it) {
         byId[it.id] = it; keep[it.id] = 1;
         var m = dots[it.id] || (dots[it.id] = mkDot(it));
-        m.setLatLng(it.ll);
-        m.setData(opts.styleOf(it, it.id === sel));
+        /* ⚡ لا نعيد رسم دبوس لم يتغيّر موقعه ولا شكله (كل render كان يعيد رسم كل الدبابيس) */
+        var ll = m.getLatLng();
+        if (!ll || ll.lat !== +it.ll[0] || ll.lng !== +it.ll[1]) m.setLatLng(it.ll);
+        var d = opts.styleOf(it, it.id === sel), k = [d.fill, d.emoji, d.sel, d.pend, d.stroke, d.label, d.ring, d.glow, d.badge, d.tag, d.tagBg].join('|');
+        if (m._dk !== k) { m._dk = k; m.setData(d); }
       });
       for (var id in dots) if (!keep[id]) { dotLayer.removeLayer(dots[id]); delete dots[id]; }
       place();
     }
     function select(id) {
       var prev = sel; sel = id || null;
-      [prev, sel].forEach(function (k) { if (k && dots[k] && byId[k]) dots[k].setData(opts.styleOf(byId[k], k === sel)); });
+      [prev, sel].forEach(function (k) { if (k && dots[k] && byId[k]) { dots[k]._dk = null; dots[k].setData(opts.styleOf(byId[k], k === sel)); } });
       schedule();
     }
     function schedule(ms) { clearTimeout(timer); timer = setTimeout(place, ms == null ? 60 : ms); }
