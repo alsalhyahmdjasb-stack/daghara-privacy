@@ -507,6 +507,85 @@ async function vLedgers(){ const lk=ST.ledgers||'shop', c=LG[lk], key='led|'+lk;
 </script>
 
 <script>
+/* ================= 🚗 المبوّبة: classifieds ================= */
+async function vCls(){ const st=F.cls, k='cls|'+st;
+  return `<h3>🚗 سيارات وعقارات ووظائف</h3>`+subt([['pending','⏳ بانتظار'],['approved','✅ منشورة']],st,'cls')+await listView(k,()=>db.collection('classifieds').where('status','==',st),[
+    ['الإعلان',x=>`${(x.imgs||[]).slice(0,3).map(s=>img(s)).join('')}<br><b>${esc(x.title)}</b>`],['النوع',x=>CLK[x.kind]||esc(x.kind)],['السعر',x=>esc(x.price||'')],['المنطقة',x=>esc(x.area||'')],['الهاتف',x=>tel(x.phone)],
+    ['التفاصيل',x=>`<span class="muted">${esc(x.desc||'')}</span>`],['الرسوم',x=>iqd(x.fee)],['المدينة',x=>esc(cityN(cOf(x)))],['أُرسل',x=>fd(x.createdAt)+(x.expiresAt?'<br><span class="muted">ينتهي '+fd(x.expiresAt)+'</span>':'')]],
+    {acts:x=>(x.status==='pending'?B('✔ نشر 30 يوماً','g',{a:'set',c:'classifieds',id:x.id,k,p:{status:'approved',expiresAt:{$at:Date.now()+30*864e5}},drop:1,ok:'✔ نُشر'}):'')+B('🗑 حذف','r',{a:'del',c:'classifieds',id:x.id,k,q:'حذف الإعلان «'+x.title+'» نهائياً؟'}),empty:'لا توجد إعلانات هنا'}); }
+
+/* ================= 📣 الإشعارات المدفوعة: paidpush ================= */
+async function vPush(){ const st=F.pp, k='pp|'+st;
+  return `<h3>📣 الإشعارات المدفوعة</h3><p class="muted">الموافقة تُرسل الإشعار عبر خادم الإشعارات. الرفض = حذف الطلب.</p>`+subt([['pending','⏳ بانتظار'],['approved','✅ أُرسلت']],st,'pp')+await listView(k,()=>db.collection('paidpush').where('status','==',st),[
+    ['المحل',x=>`<b>${esc(x.shopName||'')}</b>`],['النص',x=>esc(x.text)],['النطاق',x=>x.scope==='gov'?'🌍 المحافظة كلها':'🏙️ '+esc(cityN(cOf(x)))],['السعر',x=>iqd(x.price)],['أُرسل',x=>fd(x.createdAt)]],
+    {acts:x=>(x.status==='pending'?B('✔ موافقة وإرسال','g',{a:'set',c:'paidpush',id:x.id,k,p:{status:'approved',approvedAt:'$ts'},drop:1,ping:'paidpush',q:'إرسال هذا الإشعار للمستخدمين؟',ok:'📣 أُرسل'}):'')+B('🗑','r',{a:'del',c:'paidpush',id:x.id,k,q:'حذف طلب الإشعار؟'}),empty:'لا يوجد شيء هنا'}); }
+
+/* ================= 🎉 الفعاليات ================= */
+async function vEvents(){ const st=F.ev, k='ev|'+st, EK={event:'🎉 فعالية',charity:'🤲 خيري',condolence:'🖤 فاتحة'};
+  return `<h3>🎉 الفعاليات والخير والفاتحة</h3>`+subt([['pending','⏳ بانتظار'],['approved','✅ منشورة']],st,'ev')+await listView(k,()=>db.collection('events').where('status','==',st),[
+    ['العنوان',e=>`<b>${esc(e.title)}</b>${e.featured?' <span class="tag due">⭐ مميزة</span>':''}`],['النوع',e=>EK[e.kind]||esc(e.kind||'')],['التاريخ',e=>esc(e.date||'')],['المكان',e=>esc(e.place||'')],
+    ['التفاصيل',e=>`<span class="muted">${esc(e.desc||'')}</span>${e.phone?'<br>📞 '+tel(e.phone):''}`],['المدينة',e=>esc(cityN(cOf(e)))]],
+    {acts:e=>(e.status==='pending'?B('✔ نشر','g',{a:'set',c:'events',id:e.id,k,p:{status:'approved'},drop:1,ok:'✔ نُشرت'}):'')+B('🗑','r',{a:'del',c:'events',id:e.id,k,q:'حذف «'+e.title+'» نهائياً؟'}),empty:'لا يوجد شيء هنا'}); }
+
+/* ================= 📢 البانرات ================= */
+async function vBanners(){ const BN=(await db.collection('banners').get()).docs.map(d=>({id:d.id,...d.data()}));
+  const sh=await loadAll('shops|approved|',()=>db.collection('shops').where('status','==','approved')), SN=Object.fromEntries(sh.items.map(s=>[s.id,s.name]));
+  const opts=sh.items.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  const html=`<h3>📢 بانرات الإعلانات</h3>${tbl(['البانر','المحل','حتى',''],BN.map(b=>[`${img(b.img,46)||esc(b.ico||'📢')} <b>${esc(b.text)}</b><br><span class="muted">${esc(b.sub||'')}</span>`,esc(SN[b.shopId]||'—'),
+      esc(b.until||'')+(b.until&&b.until<today()?' <span class="tag late">منتهٍ</span>':''),`<button type="button" class="btn r" data-bn="${esc(b.id)}">🗑 حذف</button>`]),'لا توجد بانرات')}
+   <h3 style="margin-top:18px">➕ بانر جديد</h3><div class="tools"><input id="bt" maxlength="40" placeholder="العنوان"><input id="bs" maxlength="70" placeholder="السطر الثاني" style="min-width:240px"><input id="bi" maxlength="4" value="📢" style="width:60px">
+    <select id="bsh"><option value="">— بدون محل —</option>${opts}</select><input id="bd" type="number" min="1" max="90" value="7" style="width:80px"> يوم <button type="button" class="btn p" id="badd">نشر</button></div>`;
+  return [html,()=>{ $('view').querySelectorAll('[data-bn]').forEach(x=>x.onclick=async()=>{ if(!confirm('حذف البانر؟')) return; try{ await db.collection('banners').doc(x.dataset.bn).delete(); toast('🗑 حُذف'); go(); }catch(e){ toast('تعذّر الحذف'); } });
+    $('badd').onclick=async()=>{ const t=$('bt').value.trim(); if(t.length<2) return toast('اكتب العنوان');
+      const d={text:t,sub:$('bs').value.trim(),ico:$('bi').value.trim()||'📢',shopId:$('bsh').value,until:dIn(Date.now()+Math.min(90,Math.max(1,+$('bd').value||7))*864e5),img:''};
+      $('badd').disabled=true; try{ await db.collection('banners').add(d); toast('📢 نُشر'); go(); }catch(e){ toast('تعذّر النشر'); $('badd').disabled=false; } }; }]; }
+
+/* ================= 🩸 المتبرعون ================= */
+async function vDonors(){ const BL=['O+','O-','A+','A-','B+','B-','AB+','AB-'], k='donors', n=await Promise.all(BL.map(b=>cnt('donors',[['blood','==',b]]).catch(()=>'—')));
+  return `<h3>🩸 متبرعو الدم</h3><div class="tools">${BL.map((b,i)=>`<span class="tag" dir="ltr">${b}: ${n[i]}</span>`).join(' ')}</div>`+await listView(k,()=>db.collection('donors'),[
+    ['الاسم',d=>`<b>${esc(d.name)}</b>`],['الفصيلة',d=>`<b dir="ltr">${esc(d.blood)}</b>`],['الهاتف',d=>tel(d.phone)],['المنطقة',d=>esc(d.area||'')],['المدينة',d=>esc(cityN(cOf(d)))],['الحالة',d=>d.avail?'<span class="tag paid">متاح</span>':'<span class="tag off">غير متاح</span>']],
+    {n:50,acts:d=>B('🗑','r',{a:'del',c:'donors',id:d.id,k,q:'حذف المتبرع من القائمة؟'}),empty:'لا يوجد متبرعون'}); }
+
+/* ================= 🔔 إشعار للجميع: config/app.news + pushUrl ================= */
+async function reloadApp(){ const d=await db.collection('config').doc('app').get(); APPCFG=d.exists?d.data():{}; }
+async function vNews(){ await reloadApp(); const a=Array.isArray(APPCFG.news)?APPCFG.news:[];
+  const html=`<h3>🔔 إشعار لكل مستخدمي التطبيق</h3><p class="muted">يظهر في جرس التطبيق، ويصل كإشعار حقيقي على موبايلات الجميع بعد تفعيل خادم الإشعارات.</p>
+   <textarea id="nt" maxlength="160" rows="3" style="width:100%" placeholder="مثال: 🎉 افتتاح محل جديد — خصم 20% اليوم فقط"></textarea><p><button type="button" class="btn y" id="ns">📢 إرسال للجميع</button></p>
+   <h3>⚙️ رابط خادم الإشعارات (Cloudflare)</h3><div class="tools"><input id="pu" dir="ltr" style="min-width:320px" placeholder="https://daghara-push.xxxx.workers.dev" value="${esc(APPCFG.pushUrl||'')}"><button type="button" class="btn p" id="pus">حفظ</button><button type="button" class="btn" id="put">🔍 فحص الخادم</button></div>
+   <p class="muted" id="pum">${APPCFG.pushUrl?'✅ الإشعارات الحقيقية مفعّلة':'⚪ غير مفعّلة بعد — الإشعار يظهر في جرس التطبيق فقط'}</p>
+   <h3>الإشعارات الحالية</h3>${a.length?a.map((x,i)=>`<div class="kpi" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="color:var(--ink)">📢 ${esc(x.text)} <span class="muted">${fd(x.at)}</span></span><button type="button" class="btn r" data-n="${i}">✕</button></div>`).join(''):'<p class="muted">لا يوجد</p>'}`;
+  return [html,()=>{ $('ns').onclick=async()=>{ const t=$('nt').value.trim(); if(!t) return toast('اكتب نص الإشعار'); if(!confirm('سيصل الإشعار لكل المستخدمين. إرسال؟')) return;
+      const n=[{id:Date.now().toString(36),text:t.slice(0,160),at:Date.now()},...a].slice(0,10);
+      try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; ping('news','app'); toast('📢 أُرسل'); go(); }catch(e){ toast('تعذّر الإرسال'); } };
+    $('pus').onclick=async()=>{ const u=$('pu').value.trim(); if(u&&!/^https:\/\/[^\s]+$/.test(u)) return toast('الرابط يجب أن يبدأ بـ https://');
+      try{ await db.collection('config').doc('app').set({pushUrl:u},{merge:true}); APPCFG.pushUrl=u; toast('حُفظ الرابط ✔'); go(); }catch(e){ toast('تعذّر الحفظ'); } };
+    $('put').onclick=async()=>{ const u=$('pu').value.trim(); if(!u) return; $('pum').textContent='جاري الفحص…'; try{ $('pum').textContent=await (await fetch(u)).text(); }catch(e){ $('pum').textContent='❌ تعذّر الوصول للخادم — تأكد من الرابط'; } };
+    $('view').querySelectorAll('[data-n]').forEach(x=>x.onclick=async()=>{ if(!confirm('حذف هذا الإشعار من الجرس؟')) return; const n=a.filter((_,i)=>i!==+x.dataset.n);
+      try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; go(); }catch(e){ toast('تعذّر الحذف'); } }); }]; }
+
+/* ================= ⚙️ التطبيق: config/app — التواريخ تُحفظ Timestamp حقيقية (مثل openAppAdmin) ================= */
+async function vApp(){ await reloadApp(); const c=APPCFG;
+  const html=`<h3>⚙️ التطبيق والتحديثات</h3><div class="fm" style="max-width:620px"><label>🏷️ اسم التطبيق المعروض</label><input id="aaName" maxlength="40" value="${esc(c.appName||'')}" placeholder="سوق الدغارة بإيدك">
+    <h3 style="margin-top:16px">🎉 آخر إصدار للتحميل</h3><div class="two"><div><label>versionCode (رقم)</label><input id="aaC" type="number" min="0" dir="ltr" value="${+c.latestVersionCode||''}" placeholder="38"></div><div><label>الإصدار versionName</label><input id="aaN" maxlength="20" dir="ltr" value="${esc(c.latestVersionName||'')}" placeholder="4.3.1"></div></div>
+    <label>🔗 رابط ملف APK</label><input id="aaU" maxlength="400" dir="ltr" value="${esc(c.apkUrl||'')}" placeholder="https://…/souq-daghara.apk">
+    <label>📝 ما الجديد (سطر لكل ميزة)</label><textarea id="aaT" rows="5" maxlength="800">${esc(c.updateNotes||'')}</textarea>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aaF" style="width:auto" ${c.forceUpdate===true?'checked':''}> ⛔ تحديث إجباري (لا يمكن إغلاق النافذة)</label>
+    <h3 style="margin-top:16px">🎉 إعفاء رسوم الخدمة (التوصيل والمشاوير)</h3><label>بدون رسوم حتى نهاية يوم (فارغ = إيقاف)</label><input id="aaWv" type="date" dir="ltr" value="${dIn(ms(c.feeWaiverUntil))}">
+    <h3 style="margin-top:16px">🏆 مسابقة «أكبر داعي»</h3><div class="two"><div><label>البداية</label><input id="aaCs" type="datetime-local" dir="ltr" value="${dtIn(ms(c.contestStart))}"></div><div><label>النهاية</label><input id="aaCe" type="datetime-local" dir="ltr" value="${dtIn(ms(c.contestEnd))}"></div></div>
+    <label>🎁 الجوائز (سطر لكل جائزة)</label><textarea id="aaCp" rows="3" maxlength="600" placeholder="🥇 الأول: …">${esc(c.contestPrizes||'')}</textarea>
+    <p class="muted">⚠️ تغيير «البداية» يبدأ مسابقة جديدة بترتيب جديد. اترك الحقلين فارغين لإيقافها.</p>
+    <div class="err" id="aaE"></div><button type="button" class="btn p" id="aaS" style="width:100%;padding:11px">💾 حفظ</button></div>`;
+  return [html,()=>{ $('aaS').onclick=async()=>{ const d={appName:$('aaName').value.trim().slice(0,40),latestVersionCode:Math.max(0,Math.round(+$('aaC').value||0)),latestVersionName:$('aaN').value.trim().slice(0,20),apkUrl:$('aaU').value.trim().slice(0,400),updateNotes:$('aaT').value.trim().slice(0,800),forceUpdate:$('aaF').checked};
+    const wv=$('aaWv').value, cs=Date.parse($('aaCs').value)||0, ce=Date.parse($('aaCe').value)||0;
+    if(d.apkUrl&&!/^https:\/\/\S+$/.test(d.apkUrl)) return $('aaE').textContent='الرابط يجب أن يبدأ بـ https://';
+    if((cs||ce)&&!(cs&&ce>cs)) return $('aaE').textContent='المسابقة: النهاية يجب أن تكون بعد البداية';
+    d.feeWaiverUntil=wv?TS.fromMillis(new Date(wv+'T23:59:00').getTime()):null; d.contestStart=cs?TS.fromMillis(cs):null; d.contestEnd=ce?TS.fromMillis(ce):null; d.contestPrizes=$('aaCp').value.trim().slice(0,600);
+    if(cs&&cs!==ms(c.contestStart)&&ms(c.contestStart)&&!confirm('تغيير بداية المسابقة يبدأ ترتيباً جديداً. متابعة؟')) return;
+    if(d.forceUpdate&&!confirm('تحديث إجباري: كل من لديه إصدار أقدم من '+d.latestVersionCode+' لن يستطيع استعمال التطبيق حتى يحدّث. متأكد أن الرابط يعمل؟')) return;
+    $('aaS').disabled=true; try{ await db.collection('config').doc('app').set(d,{merge:true}); Object.assign(APPCFG,d); toast('حُفظت إعدادات التطبيق ✔'); go(); }catch(e){ console.error(e); $('aaE').textContent='تعذّر الحفظ: '+(e.code||''); $('aaS').disabled=false; } }; }]; }
+</script>
+
+<script>
 /* ================= ربط التبويبات بالدوال، والدخول ================= */
 const VN={home:'vHome',claims:'vClaims',shops:'vShops',cities:'vCities',mods:'vMods',transport:'vTransport',couriers:'vCouriers',techs:'vTechs',store:'vStore',plus:'vPlus',multi:'vMulti',ledgers:'vLedgers',cls:'vCls',push:'vPush',subs:'vSubs',events:'vEvents',banners:'vBanners',donors:'vDonors',news:'vNews',app:'vApp'};
 const V={}; TABS.forEach(([k])=>{ const f=window[VN[k]]; V[k]=typeof f==='function'?f:()=>'<p class="muted">🚧 هذا القسم قيد الإضافة</p>'; });
