@@ -402,6 +402,49 @@ async function vMods(){ const t=ST.mods||'keys';
 </script>
 
 <script>
+/* ================= 🚐 النقل / 🔧 الفنيون / 🛵 المندوبون ================= */
+const stars=x=>+x.ratingCount?'⭐ '+(x.ratingSum/x.ratingCount).toFixed(1)+' ('+x.ratingCount+')':'—';
+const onTag=x=>x.status==='approved'?(x.on?' <span class="tag paid">🟢 متاح</span>':' <span class="tag off">غير متاح</span>'):'';
+const byDesc=(col,f)=>()=>{ let q=db.collection(col); (f||[]).forEach(([a,o,v])=>q=q.where(a,o,v)); return q.orderBy('createdAt','desc'); };
+/* موافقة/إيقاف/حذف السائق أو الفني — نفس ما يكتبه التطبيق (status + updatedAt، و payUntil أول موافقة) */
+const wActs=(col,k)=>x=>{ const d={c:col,id:x.id,k}, A=[];
+  if(x.status!=='approved') A.push(B(x.status==='blocked'?'▶ إعادة التفعيل':'✔ موافقة','g',{...d,a:'set',p:{status:'approved',updatedAt:'$ts',...(x.payUntil?{}:{payUntil:{$at:Date.now()}})},drop:1,ok:'✔ تمت الموافقة'}));
+  if(x.status==='pending') A.push(B('⛔ رفض','r',{...d,a:'del',q:'رفض «'+x.name+'» وحذف طلبه؟'}));
+  else A.push(B('⛔ إيقاف','r',{...d,a:'set',p:{status:'blocked',updatedAt:'$ts'},drop:1,q:'إيقاف «'+x.name+'»؟ لن تصله طلبات.',ok:'⛔ أُوقف'}));
+  if(x.status!=='pending') A.push(B('🗑','r',{...d,a:'del',q:'حذف «'+x.name+'» نهائياً؟'})); return A.join(''); };
+const wSt=[['pending','⏳ بانتظار'],['approved','✅ معتمدون'],['blocked','⛔ موقوفون']];
+
+async function vTransport(){ const t=ST.transport||'drivers', tabsH=subt([['drivers','🚐 السائقون'],['rides','🚕 الرحلات'],['lines','🚌 الخطوط'],['trips','🧳 السفرات'],['bookingsTrip','🎫 الحجوزات'],['parcels','📮 الطرود']],t);
+  const drv=async L=>names('drivers',L.map(x=>x.driverId)), dn=x=>x.driverId?nm('drivers',x.driverId):'<span class="muted">لم يُسند</span>';
+  if(t==='drivers'){ const k='drivers|'+F.drv;
+    return tabsH+subt(wSt,F.drv,'drv')+await listView(k,()=>db.collection('drivers').where('status','==',F.drv),[
+      ['السائق',x=>`${img(x.img)}<b>${esc(x.name)}</b>${onTag(x)}`],['السيارة',x=>`${img(x.carImg)}${esc(x.car||'')} ${esc(x.color||'')}<br><span class="muted" dir="ltr">${esc(x.plate||'')}</span> • ${+x.seats||0} مقاعد`],
+      ['الخدمات',x=>(x.svcs||[]).map(s=>SVCS[s]||esc(s)).join('<br>')],['الهاتف',x=>tel(x.phone)],['المدينة',x=>esc(cityN(cOf(x)))],['التقييم',stars],['الاشتراك',x=>x.payUntil?fd(x.payUntil):'—'],['سجّل',x=>fd(x.createdAt)]],
+      {acts:wActs('drivers',k),empty:'لا يوجد سائقون هنا'}); }
+  const C={
+    rides:[['النوع',x=>x.kind==='private'?'🚗 خاصة':'🚕 تكسي'],['الزبون',x=>`<b>${esc(x.name)}</b><br>${tel(x.phone)}`],['من ← إلى',x=>`${esc(x.pText||'')} ← ${esc(x.dText||x.city||'')}${x.km?` <span class="muted">(${(+x.km).toFixed(1)} كم)</span>`:''}`],
+      ['السعر',x=>`${iqd(x.price||x.offer)}<br><span class="muted">عمولة ${iqd(x.fee)}</span>`],['السائق',dn],['الحالة',x=>tag(x.status)],['الوقت',x=>fd(x.createdAt)]],
+    lines:[['المسار',x=>`<b>${esc(x.from)} ← ${esc(x.to)}</b>`],['الأوقات',x=>esc(Array.isArray(x.times)?x.times.join('، '):x.times||'')],['السعر',x=>iqd(x.price)],['المقاعد',x=>`${+x.taken||0} / ${+x.seats||0}`],['السائق',dn],['الحالة',x=>tag(x.status)],['أُنشئ',x=>fd(x.createdAt)]],
+    trips:[['الرحلة',x=>`<b>${esc(x.city||'')}</b> <span class="muted">${esc(x.dir||'')}</span><br>${esc(x.place||'')}`],['الموعد',x=>`${esc(x.day||'')} ${esc(x.time||'')}`],['السعر',x=>iqd(x.price)],['المقاعد',x=>`${+x.taken||0} / ${+x.seats||0}${x.mail?' • 📮':''}`],['السائق',dn],['الحالة',x=>tag(x.status)],['أُنشئ',x=>fd(x.createdAt)]],
+    bookingsTrip:[['الحجز',x=>`<b>${esc(x.title||'')}</b><br><span class="muted">${esc(x.kind||'')}</span>`],['الزبون',x=>`${esc(x.name)}<br>${tel(x.phone)}`],['الموعد',x=>`${esc(x.day||'')} ${esc(x.time||'')}`],['المقاعد',x=>+x.seats||+x.pax||1],['السعر',x=>`${iqd(x.price)}<br><span class="muted">عمولة ${iqd(x.fee)}</span>`],['السائق',dn],['الحالة',x=>tag(x.status)],['أُنشئ',x=>fd(x.createdAt)]],
+    parcels:[['رقم الطرد',x=>`<b dir="ltr">${esc(x.id)}</b><br><span class="muted">${esc(x.size||'')} ${x.weight?esc(x.weight)+' كغ':''}</span>`],['المرسل',x=>`${esc(x.name)}<br>${tel(x.phone)}`],['المستلم',x=>`${esc(x.rName)} — ${esc(x.city||'')}<br>${tel(x.rPhone)}`],['المحتوى',x=>`<span class="muted">${esc(x.desc||'')}</span>${x.value?'<br>القيمة '+iqd(x.value):''}`],['السعر',x=>`${iqd(x.price)}<br><span class="muted">عمولة ${iqd(x.fee)}</span>`],['السائق',dn],['الحالة',x=>tag(x.status)],['أُنشئ',x=>fd(x.createdAt)]]};
+  return tabsH+await listView(t,byDesc(t),C[t],{prep:drv}); }
+
+async function vTechs(){ const t=ST.techs||'list', tabsH=subt([['list','🔧 الفنيون'],['jobs','🧰 الطلبات']],t);
+  if(t==='jobs') return tabsH+await listView('techJobs',byDesc('techJobs'),[['الطلب',x=>`${img(x.img)}<b>${esc(x.job||'')}</b><br><span class="muted">${esc(x.desc||'')}</span>`],['الزبون',x=>`${esc(x.name)}<br>${tel(x.phone)}<br><span class="muted">${esc(x.addr||'')}</span>`],
+    ['الموعد',x=>esc(x.when||'')],['الرسوم',x=>iqd(x.fee)],['الفني',x=>x.techId?nm('techs',x.techId):'<span class="muted">لم يُقبل</span>'],['المدينة',x=>esc(cityN(cOf(x)))],['الحالة',x=>tag(x.status)],['أُنشئ',x=>fd(x.createdAt)]],{prep:L=>names('techs',L.map(x=>x.techId))});
+  const k='techs|'+F.tech;
+  return tabsH+subt(wSt,F.tech,'tech')+await listView(k,()=>db.collection('techs').where('status','==',F.tech),[['الفني',x=>`${img(x.img)}<b>${esc(x.name)}</b>${onTag(x)}`],['المهنة',x=>esc(x.job||'')],['المنطقة',x=>esc(x.area||'')],['الهاتف',x=>tel(x.phone)],['المدينة',x=>esc(cityN(cOf(x)))],['التقييم',stars],['الاشتراك',x=>x.payUntil?fd(x.payUntil):'—'],['سجّل',x=>fd(x.createdAt)]],
+    {acts:wActs('techs',k),empty:'لا يوجد فنيون هنا'}); }
+
+async function vCouriers(){ const t=ST.couriers||'list', tabsH=subt([['list','🛵 المندوبون'],['errands','📦 المشاوير']],t)+`<p class="muted">دفتر مستحقات المندوبين في <button type="button" class="btn y" data-a="tab" data-v="ledgers">🧾 الدفاتر</button>. إضافة مندوب جديد ورمزه من التطبيق (🛵 مندوبو التوصيل).</p>`;
+  if(t==='errands') return tabsH+await listView('errands',byDesc('errands'),[['المشوار',x=>`<b>${esc(x.desc||'')}</b>`],['من ← إلى',x=>`${esc(x.pickText||'')} ← ${esc(x.dropText||'')}`],['الزبون',x=>`${esc(x.name)}<br>${tel(x.phone)}`],
+    ['المبالغ',x=>`الأجرة ${iqd(x.ride)}${x.budget?'<br>الميزانية '+iqd(x.budget):''}<br><span class="muted">رسوم ${iqd(x.serviceFee)}${x.plus?' ⭐':''}</span>`],['المندوب',x=>x.courierId?nm('couriers',x.courierId):'<span class="muted">لم يُقبل</span>'],['الحالة',x=>tag(x.status)],['أُنشئ',x=>fd(x.createdAt)]],{prep:L=>names('couriers',L.map(x=>x.courierId))});
+  const k='couriers'; return tabsH+await listView(k,()=>db.collection('couriers'),[['المندوب',x=>`<b>${esc(x.name)}</b>`],['المركبة',x=>VEH[x.veh]||esc(x.veh)],['المنطقة',x=>esc(x.area||'')],['الدوام',x=>esc(x.hours||'')],['الأجرة',x=>esc(x.fee||'')],['الهاتف',x=>tel(x.phone)],['المدينة',x=>esc(cityN(cOf(x)))],['الحالة',x=>x.on?'<span class="tag paid">🟢 متاح</span>':'<span class="tag off">غير متاح</span>']],
+    {n:50,acts:x=>B(x.on?'⏸ غير متاح':'▶ متاح',x.on?'':'g',{a:'set',c:'couriers',id:x.id,k,p:{on:!x.on}})+B('🗑','r',{a:'del',c:'couriers',id:x.id,k,q:'حذف المندوب «'+x.name+'» نهائياً؟'}),empty:'لا يوجد مندوبون'}); }
+</script>
+
+<script>
 /* ================= ربط التبويبات بالدوال، والدخول ================= */
 const VN={home:'vHome',claims:'vClaims',shops:'vShops',cities:'vCities',mods:'vMods',transport:'vTransport',couriers:'vCouriers',techs:'vTechs',store:'vStore',plus:'vPlus',multi:'vMulti',ledgers:'vLedgers',cls:'vCls',push:'vPush',subs:'vSubs',events:'vEvents',banners:'vBanners',donors:'vDonors',news:'vNews',app:'vApp'};
 const V={}; TABS.forEach(([k])=>{ const f=window[VN[k]]; V[k]=typeof f==='function'?f:()=>'<p class="muted">🚧 هذا القسم قيد الإضافة</p>'; });
