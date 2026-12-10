@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة الإدارة — سوق الدغارة بإيدك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--plum:#3B0730;--plum2:#6B1153;--gold:linear-gradient(135deg,#FBF0C0,#E6C35C 45%,#C9A13A);--ln:#EADFC4;--bg:#F7F3EA;--ink:#14020F;--mut:#6B7280}
 *{box-sizing:border-box}
@@ -14,36 +16,48 @@ header h1{margin:0;font-size:21px;background:var(--gold);-webkit-background-clip
 header .sp{flex:1}header small{opacity:.85}
 header button{border:1px solid rgba(212,175,55,.7);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:7px 14px;font:700 14px inherit;cursor:pointer;font-family:inherit}
 nav{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap}
-nav button{border:1px solid var(--ln);background:#fff;border-radius:12px 12px 0 0;padding:10px 16px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:var(--plum)}
+nav button{border:1px solid var(--ln);background:#fff;border-radius:12px 12px 0 0;padding:9px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:var(--plum)}
 nav button.on{background:var(--gold);color:#2A1A02;border-color:transparent}
-nav .b{background:#DC2626;color:#fff;border-radius:9px;padding:0 7px;font-size:12px;margin-right:4px}
 main{padding:0 22px 40px}
 .card{background:#fff;border:1px solid var(--ln);border-radius:0 16px 16px 16px;padding:18px;min-height:300px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.kpi{border-radius:16px;padding:16px;background:var(--bg);border:1px solid var(--ln)}
-.kpi b{display:block;font-size:30px;color:var(--plum)}.kpi span{color:var(--mut);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{border-radius:16px;padding:14px;background:var(--bg);border:1px solid var(--ln);cursor:default}
+.kpi[data-a]{cursor:pointer}.kpi[data-a]:hover{border-color:#C9A13A}
+.kpi b{display:block;font-size:28px;color:var(--plum)}.kpi span{color:var(--mut);font-weight:700;font-size:13px}
 .kpi.warn b{color:#B91C1C}.kpi.ok b{color:#15803D}
 table{width:100%;border-collapse:collapse;margin-top:10px}
 th,td{padding:9px 8px;border-bottom:1px solid #F1EADB;text-align:right;vertical-align:middle}
 th{background:#FBF7EE;font-size:13px;color:var(--plum);position:sticky;top:0}
 tr:hover td{background:#FFFDF7}
 .btn{border:none;border-radius:9px;padding:6px 11px;font:800 13px inherit;font-family:inherit;cursor:pointer;background:#F4EFE3;color:var(--plum);margin:2px}
+.btn:disabled{opacity:.5;cursor:wait}
 a.btn{text-decoration:none;display:inline-block}
 .btn.g{background:#DCFCE7;color:#166534}.btn.r{background:#FEE2E2;color:#991B1B}.btn.y{background:var(--gold);color:#2A1A02}.btn.p{background:var(--plum);color:#fff}
-.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800;background:#F4EFE3}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800;background:#F4EFE3;white-space:nowrap}
 .tag.paid{background:#DCFCE7;color:#166534}.tag.late{background:#FEE2E2;color:#991B1B}.tag.due{background:#FEF3C7;color:#92400E}.tag.off{background:#E5E7EB;color:#374151}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.subt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.subt button{border:1px solid var(--ln);background:#fff;border-radius:20px;padding:6px 13px;font:800 13px inherit;font-family:inherit;cursor:pointer;color:var(--plum)}
+.subt button.on{background:var(--plum);color:#F3DE8A;border-color:var(--plum)}
 input,select,textarea{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font:600 14px inherit;font-family:inherit;background:#fff}
 .login{max-width:380px;margin:60px auto;background:#fff;border-radius:20px;padding:26px;border:1px solid var(--ln);box-shadow:0 12px 30px rgba(59,7,48,.12)}
 .login h2{margin-top:0;color:var(--plum)}.login input{width:100%;margin-bottom:10px}
 .login button{width:100%;padding:11px;font-size:16px}
 .err{color:#B91C1C;font-weight:800;min-height:22px}
 .muted{color:var(--mut);font-weight:700;font-size:13px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--plum);color:#F3DE8A;padding:10px 18px;border-radius:12px;font-weight:800;display:none;z-index:9}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--plum);color:#F3DE8A;padding:10px 18px;border-radius:12px;font-weight:800;display:none;z-index:20}
 h3{color:var(--plum);margin:6px 0 8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
-/* ===== تنسيق شاشة الموبايل (CSS فقط) ===== */
-@media(max-width:640px){
+.th{height:42px;width:42px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-left:6px}
+.md{position:fixed;inset:0;background:rgba(20,2,15,.55);display:none;align-items:flex-start;justify-content:center;z-index:10;overflow:auto;padding:30px 10px}
+.mdc{background:#fff;border-radius:18px;padding:18px;width:min(560px,100%);border:1px solid var(--ln)}
+.mdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--plum);font-size:17px}
+.fm label{display:block;font-weight:800;color:var(--plum);font-size:13px;margin:8px 0 3px}
+.fm input,.fm select,.fm textarea{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wk{font-size:12.5px;color:var(--mut);font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0}
+/* ===== الموبايل: الجداول تصبح بطاقات ===== */
+@media(max-width:700px){
   body{font-size:14px}
   header{padding:10px 12px;gap:8px}
   header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
@@ -52,18 +66,19 @@ h3{color:var(--plum);margin:6px 0 8px}
   nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 0;scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
   nav button{flex:0 0 auto;white-space:nowrap;padding:9px 12px;font-size:13px}
-  main{padding:0 12px 30px}
-  .card{padding:12px;border-radius:0 12px 12px 12px}
+  main{padding:0 10px 30px}
+  .card{padding:10px;border-radius:0 12px 12px 12px}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
-  .kpi{padding:12px;border-radius:12px}
-  .kpi b{font-size:22px;word-break:break-word}
-  .kpi span{font-size:12.5px}
-  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
-  td .muted{white-space:normal}
-  .tools{gap:6px}
-  .tools input:not([type=number]),.tools select,textarea{width:100%!important;min-width:0!important}
+  .kpi{padding:11px;border-radius:12px}.kpi b{font-size:21px;word-break:break-word}
+  table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+  table.rt thead{display:none}
+  table.rt tr{border:1px solid var(--ln);border-radius:14px;margin:0 0 10px;padding:8px 10px;background:#fff}
+  table.rt td{border:none;padding:3px 0;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  table.rt td[data-l]:not([data-l=""])::before{content:attr(data-l);font-weight:800;color:var(--plum);min-width:78px;font-size:12px}
+  .tools input:not([type=number]):not([type=checkbox]),.tools select,textarea{width:100%!important;min-width:0!important}
   input,select,textarea{font-size:16px}
   .login{margin:24px 12px;padding:20px}
+  .two{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -73,8 +88,8 @@ h3{color:var(--plum);margin:6px 0 8px}
 <div id="loginBox" class="login">
   <h2>🔐 دخول الإدارة</h2>
   <p class="muted">نفس البريد وكلمة المرور التي تدخل بها «وضع الإدارة» في التطبيق</p>
-  <input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr">
-  <input id="pw" type="password" placeholder="كلمة المرور" dir="ltr">
+  <input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="username">
+  <input id="pw" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password">
   <div class="err" id="lerr"></div>
   <button class="btn p" id="lgo">دخول</button>
 </div>
@@ -83,31 +98,239 @@ h3{color:var(--plum);margin:6px 0 8px}
   <nav id="tabs"></nav>
   <main><div class="card" id="view"></div></main>
 </div>
+<div class="md" id="md"></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-firebase.initializeApp({apiKey:"AIzaSyBhpr3cwKTUAIgCv3gBS_uA6ubcPMCx15I",authDomain:"daghara-guide.firebaseapp.com",projectId:"daghara-guide",storageBucket:"daghara-guide.firebasestorage.app",messagingSenderId:"40152851172",appId:"1:40152851172:web:a6fbd04bb16884d49702f1"});
-const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.FieldValue;
+/* إعدادات Firebase العامة للويب (ليست سرية — الحماية من firestore.rules) */
+const FB={apiKey:"AIzaSyBhpr3cwKTUAIgCv3gBS_uA6ubcPMCx15I",authDomain:"daghara-guide.firebaseapp.com",projectId:"daghara-guide",storageBucket:"daghara-guide.firebasestorage.app",messagingSenderId:"40152851172",appId:"1:40152851172:web:a6fbd04bb16884d49702f1"};
+firebase.initializeApp(FB);
+const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.FieldValue, TS=firebase.firestore.Timestamp;
 const ADMIN_UID='fIqAcAGUNbYJSPrtnfbcL0UnpZC2';
-const CATN={food:'مطاعم',tea:'محال الشاي',cafe:'مقاهي',sweets:'حلويات',market:'أسواق ومواد غذائية',butcher:'قصابون ولحوم',chicken:'دجاج',veg:'خضار وفواكه',fish:'أسماك',dairy:'ألبان وأجبان',pickles:'طرشي ومخللات',bakery:'أفران ومخابز',clothes:'ملابس وأحذية',perfume:'عطور',gold:'ذهب ومجوهرات',salon:'حلاقة رجالية',ladies:'صالونات نسائية',mobile:'موبايلات وإلكترونيات',elec:'كهربائيات وأجهزة منزلية',repair:'تصليح ثلاجات وأجهزة',cars:'سيارات وتصليح',furniture:'أثاث ومفروشات',build:'مواد بناء',pharmacy:'صيدليات',doctor:'عيادات وأطباء',law:'محامون ومكاتب قانونية',gov:'دوائر وخدمات',services:'مكتبات وخدمات'};
+const CATN={food:'مطاعم',tea:'محال الشاي',cafe:'مقاهي',sweets:'حلويات',market:'أسواق ومواد غذائية',butcher:'قصابون ولحوم',chicken:'دجاج',veg:'خضار وفواكه',fish:'أسماك',dairy:'ألبان وأجبان',pickles:'طرشي ومخللات',bakery:'أفران ومخابز',clothes:'ملابس وأحذية',tailor:'خياطة وتفصيل',perfume:'عطور',gold:'ذهب ومجوهرات',salon:'حلاقة رجالية',ladies:'صالونات نسائية',mobile:'موبايلات وإلكترونيات',elec:'كهربائيات وأجهزة منزلية',repair:'تصليح ثلاجات وأجهزة',cars:'سيارات وتصليح',furniture:'أثاث ومفروشات',build:'مواد بناء',pharmacy:'صيدليات',doctor:'عيادات وأطباء',law:'محامون ومكاتب قانونية',gov:'دوائر وخدمات',services:'مكتبات وخدمات'};
 const AR_MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 const PAY_M={zain:'📲 زين كاش',qi:'💳 كي كارد',cash:'💵 نقداً'};
+const QK={shop:'👑 الباقة الذهبية',boost:'⭐ تميّز في مدينته',boostg:'🌟 تميّز في كل المحافظة',push:'📣 إشعار مدفوع',ad:'🚗 إعلان مبوّب',event:'🎉 فعالية مميزة',cfee:'💰 مستحقات مندوب',sfee:'📅 رسوم حجوزات محل',plus:'⭐ اشتراك سوق بلس',tmon:'🔧 اشتراك فني',tfee:'🔧 رسوم طلبات فني',dmon:'🚐 اشتراك سائق',dfee:'🚐 عمولات سائق',courier:'🛵 اشتراك مندوب (أرشيف)',store:'💎 طلب كنوز'};
+const STL={pending:'⏳ بانتظار',approved:'✅ منشور',rejected:'⛔ مرفوض',suspended:'⏸ موقوف',blocked:'⛔ موقوف',new:'🆕 جديد',offered:'💬 عرض سعر',accepted:'👍 مقبول',onway:'🛵 في الطريق',done:'✅ تم',cancelled:'✕ ملغي',cancel:'✕ ملغي',preparing:'📦 تجهيز',delivered:'✅ وصل',ok:'✅ مؤكد',no:'✕ مرفوض',open:'🟢 مفتوح',started:'🚐 انطلقت',wait:'⏳ بانتظار',picked:'📦 استُلم',arrived:'📍 وصل'};
+const STC={approved:'paid',done:'paid',delivered:'paid',ok:'paid',open:'paid',pending:'due',new:'due',wait:'due',offered:'due',rejected:'late',blocked:'late',cancelled:'late',cancel:'late',no:'late',suspended:'off'};
+const SVCS={taxi:'🚕 تكسي',trip:'🚐 سفريات',mail:'📮 بريد'}, VEH={moto:'🏍️ دراجة نارية',tuk:'🛺 تكتك',car:'🚗 سيارة',bike:'🚲 دراجة'}, CLK={car:'🚗 سيارة',estate:'🏠 عقار',job:'💼 وظيفة'};
+const ST_CATS={elec:'🎧 إلكترونيات',acc:'⌚ إكسسوارات',gift:'🎁 هدايا',home:'🏠 منزلية',beauty:'💄 عناية',kids:'🧸 أطفال',other:'✨ متنوع'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const iqd=n=>(Number(n)||0).toLocaleString('en-US')+' د.ع';
-const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-const ymLabel=ym=>{ const [y,m]=ym.split('-'); return AR_MONTHS[+m-1]+' '+y; };
+const ms=x=>x&&typeof x.toMillis==='function'?x.toMillis():(+x||0);
+const p2=n=>String(n).padStart(2,'0');
+const dIn=t=>{ if(!t) return ''; const d=new Date(t); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); };
+const dtIn=t=>t?dIn(t)+'T'+p2(new Date(t).getHours())+':'+p2(new Date(t).getMinutes()):'';
+const fd=t=>{ t=ms(t); return t?dIn(t)+' '+p2(new Date(t).getHours())+':'+p2(new Date(t).getMinutes()):'—'; };
+const ymOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1);
+const ymLabel=ym=>{ const [y,m]=String(ym||'').split('-'); return /^\d{4}$/.test(y)&&+m>=1&&+m<=12?AR_MONTHS[+m-1]+' '+y:esc(ym); };
 const ymAdd=(ym,n)=>{ const [y,m]=ym.split('-').map(Number); return ymOf(new Date(y,m-1+n,1)); };
-const today=()=>new Date().toISOString().slice(0,10);
-let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none',2600); }
+const today=()=>dIn(Date.now());
+const tag=s=>`<span class="tag ${STC[s]||''}">${esc(STL[s]||s||'—')}</span>`;
+const img=(s,h)=>/^(data:image\/|https:\/\/)/.test(s||'')?`<img class="th" src="${esc(s)}" alt="" loading="lazy" style="${h?`height:${h}px;width:${h}px`:''}">`:'';
+const tel=p=>p?`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}" dir="ltr">${esc(p)}</a>`:'';
+const xId=(n,A)=>{ A=A||'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r=new Uint32Array(n); crypto.getRandomValues(r); return [...r].map(x=>A[x%A.length]).join(''); };
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none',2800); }
+function view(h){ $('view').innerHTML=h; }
+/* 🔎 نفس تطبيع البحث العربي في التطبيق — كل كلمة تُطابق وحدها */
+function sNorm(s){ return String(s||'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[ً-ٰٟـ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[؟?!.,،:;"'()\-_/]+/g,' ').replace(/\s+/g,' ').trim(); }
+const sMatch=(q,t)=>{ const w=sNorm(q).split(' ').filter(Boolean), h=sNorm(t); return w.every(x=>h.includes(x)); };
 
-let SHOPS=[], SUBS={dueDay:1,grace:4,items:{}}, CLAIMS=[], EVENTS=[], BANNERS=[], DONORS=[], COURIERS=[], APPCFG={}, TAB='home', Q='';
+let APPCFG={}, PAY={}, CITIES=[], SUBS=null, TAB='home';
+const ST={}, F={shSt:'pending',shCat:'',shCity:'',shQ:'',drv:'pending',tech:'pending',so:'new',cls:'pending',pp:'pending',ev:'pending'};
+const cityN=id=>{ const c=CITIES.find(x=>x.id===id); return c?c.n:(id==='daghara'?'الدغارة':id||'—'); };
+const cOf=x=>x&&x.cityId||'daghara';
+const cityOpts=(cur,all)=>(all?`<option value="">🏙️ كل المدن</option>`:'')+(CITIES.length?CITIES:[{id:'daghara',n:'الدغارة'}]).map(c=>`<option value="${esc(c.id)}" ${c.id===cur?'selected':''}>${esc(c.n)}${c.on===false?' (غير مفعّلة)':''}</option>`).join('');
+/* 📣 تنبيه خادم الإشعارات (Cloudflare) — مثل pushPing في التطبيق */
+function ping(type,id){ try{ const u=APPCFG.pushUrl; if(!u||!id) return; fetch(u.replace(/\/$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type,id:String(id)}),keepalive:true}).catch(()=>{}); }catch(e){} }
 
-function subStatus(it,ym){
-  const pay=it.payments||{};
+/* ---------- القراءة على دفعات ---------- */
+const PG={};
+async function loadPage(key,qf,n){ n=n||30; const s=PG[key]||(PG[key]={items:[],last:null,done:false}); s.qf=qf; s.n=n; if(s.done) return s;
+  let q=qf(); if(s.last) q=q.startAfter(s.last); const sn=await q.limit(n).get();
+  sn.docs.forEach(d=>{ if(!s.items.some(x=>x.id===d.id)) s.items.push({id:d.id,...d.data()}); });
+  if(sn.docs.length) s.last=sn.docs[sn.docs.length-1]; s.done=sn.docs.length<n; return s; }
+async function loadAll(key,qf){ let s; do{ s=await loadPage(key,qf,200); }while(!s.done); return s; }
+const moreBtn=k=>PG[k]&&!PG[k].done?`<p style="text-align:center"><button class="btn p" data-a="more" data-k="${esc(k)}">⬇️ تحميل المزيد</button></p>`:'';
+const itemOf=d=>((PG[d.k]||{}).items||[]).find(x=>x.id===d.id);
+function tbl(head,rows,empty){ if(!rows.length) return `<p class="muted">${empty||'لا يوجد شيء هنا 👍'}</p>`;
+  return `<table class="rt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(head[i]||'')}">${c??''}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+/* قائمة عامة: cols = [[العنوان, x=>html]] */
+async function listView(key,qf,cols,o){ o=o||{}; const s=await loadPage(key,qf,o.n); if(o.prep) await o.prep(s.items);
+  const L=o.filter?s.items.filter(o.filter):s.items, head=cols.map(c=>c[0]).concat(o.acts?['إجراءات']:[]);
+  return tbl(head,L.map(x=>cols.map(c=>c[1](x)).concat(o.acts?[o.acts(x)]:[])),o.empty)+moreBtn(key)+`<p class="muted">المعروض: ${L.length}${s.done?'':' — اضغط «تحميل المزيد» للباقي'}</p>`; }
+/* زر إجراء: data-a=اسم الإجراء، والبقية بيانات (p = التعديل بصيغة JSON، q = سؤال التأكيد) */
+const B=(t,cls,d)=>`<button type="button" class="btn ${cls||''}" ${Object.entries(d).map(([k,v])=>`data-${k}="${esc(typeof v==='object'?JSON.stringify(v):v)}"`).join(' ')}>${t}</button>`;
+const subt=(opts,cur,key)=>`<div class="subt">${opts.map(([v,t])=>`<button type="button" class="${v===cur?'on':''}" data-a="st" data-v="${esc(v)}" ${key?`data-f="${key}"`:''}>${t}</button>`).join('')}</div>`;
+/* القيم الخاصة في التعديل: "$ts" وقت الخادم، {"$at":ms} تاريخ حقيقي Timestamp */
+const RV=v=>v==='$ts'?FV.serverTimestamp():(v&&typeof v==='object'&&'$at' in v)?TS.fromMillis(+v.$at):v;
+const LV=v=>v==='$ts'?TS.now():(v&&typeof v==='object'&&'$at' in v)?TS.fromMillis(+v.$at):v;
+const R=p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,RV(v)]));
+const upd=(c,id,p)=>db.collection(c).doc(id).update(R(p));
+async function getDoc(c,id){ const d=await db.collection(c).doc(id).get(); return d.exists?{id:d.id,...d.data()}:null; }
+/* أسماء أصحاب المعرّفات (محل، سائق، فني، مندوب) — تُقرأ مرة واحدة */
+const NM={};
+async function names(col,ids){ const need=[...new Set(ids.filter(id=>id&&!((col+'/'+id) in NM)))];
+  await Promise.all(need.map(id=>db.collection(col).doc(id).get().then(d=>{ NM[col+'/'+id]=d.exists?(d.data().name||id):'(محذوف)'; }).catch(()=>{ NM[col+'/'+id]=id; }))); }
+const nm=(col,id)=>id?esc(NM[col+'/'+id]||id):'—';
+/* 🔢 العدّ بدون تنزيل المستندات (count) — وإن لم يتوفر في SDK: REST runAggregationQuery بنفس صلاحيات المدير */
+async function cnt(col,f){ f=f||[]; let q=db.collection(col); f.forEach(([a,o,v])=>{ q=q.where(a,o,v); });
+  if(typeof q.count==='function'){ const s=await q.count().get(); return s.data().count; }
+  const tok=await auth.currentUser.getIdToken(), OP={'==':'EQUAL','>=':'GREATER_THAN_OR_EQUAL','>':'GREATER_THAN','<':'LESS_THAN','<=':'LESS_THAN_OR_EQUAL'};
+  const val=v=>v instanceof TS?{timestampValue:v.toDate().toISOString()}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):{stringValue:String(v)};
+  const fs=f.map(([a,o,v])=>({fieldFilter:{field:{fieldPath:a},op:OP[o],value:val(v)}})), sq={from:[{collectionId:col}]};
+  if(fs.length) sq.where=fs.length===1?fs[0]:{compositeFilter:{op:'AND',filters:fs}};
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:sq,aggregations:[{alias:'n',count:{}}]}})});
+  const j=await r.json(); if(!r.ok) throw new Error((j[0]||j).error?.message||r.status); const x=(Array.isArray(j)?j:[j]).find(e=>e.result); return +((x&&x.result.aggregateFields.n.integerValue)||0); }
+function modal(title,html){ const m=$('md'); m.innerHTML=`<div class="mdc"><div class="mdh"><b>${title}</b><button type="button" class="btn" id="mdx">✕</button></div>${html}</div>`; m.style.display='flex'; $('mdx').onclick=closeM; return m; }
+function closeM(){ $('md').style.display='none'; $('md').innerHTML=''; }
+$('md').onclick=e=>{ if(e.target===$('md')) closeM(); };
+</script>
+
+<script>
+/* ================= التبويبات ================= */
+const TABS=[['home','📊 الملخص'],['claims','📥 الدفعات'],['shops','🏪 المحلات'],['cities','🏙️ المدن'],['mods','👮 المشرفون'],['transport','🚐 النقل'],['couriers','🛵 المندوبون'],['techs','🔧 الفنيون'],['store','💎 كنوز'],['plus','⭐ سوق بلس'],['multi','🧺 الطلبات المجمّعة'],['ledgers','🧾 الدفاتر'],['cls','🚗 المبوّبة'],['push','📣 الإشعارات المدفوعة'],['subs','👑 الباقة الذهبية'],['events','🎉 الفعاليات'],['banners','📢 البانرات'],['donors','🩸 المتبرعون'],['news','🔔 إشعار للجميع'],['app','⚙️ التطبيق']];
+function tabs(){ $('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" class="${TAB===k?'on':''}" data-t="${k}">${n}</button>`).join('')+'<button type="button" data-t="reload">🔄 تحديث</button>'; }
+$('tabs').onclick=e=>{ const b=e.target.closest('[data-t]'); if(!b) return; if(b.dataset.t==='reload'){ for(const k in PG) delete PG[k]; for(const k in NM) delete NM[k]; SUBS=null; ALLSHOPS=null; return go(); } TAB=b.dataset.t; go(); };
+let GEN=0;
+async function go(){ tabs(); const g=++GEN; view('<p class="muted">⏳ جاري التحميل…</p>');
+  try{ const r=await V[TAB](); if(g!==GEN) return; if(Array.isArray(r)){ view(r[0]); r[1]&&r[1](); } else if(typeof r==='string') view(r); }
+  catch(e){ console.error(e); if(g===GEN) view(`<p class="err">تعذّر التحميل: ${esc(e.code||'')} ${esc(e.message||'')}</p><p class="muted">إن ذكر الخطأ «index» فافتح الرابط في وحدة التحكم (Console) لإنشاء الفهرس.</p>`); } }
+
+/* ================= الإجراءات (نقرة واحدة لكل الأزرار) ================= */
+const H={
+  more:async d=>{ const s=PG[d.k]; if(s) await loadPage(d.k,s.qf,s.n); go(); },
+  st:async d=>{ if(d.f) F[d.f]=d.v; else ST[TAB]=d.v; go(); },
+  tab:async d=>{ TAB=d.v; if(d.f) F[d.f]=d.fv; go(); },
+  /* تعديل عام: data-c المجموعة، data-p التعديل، data-drop=1 يخرج من القائمة الحالية */
+  set:async d=>{ const p=JSON.parse(d.p); await upd(d.c,d.id,p); const x=itemOf(d); if(x) Object.entries(p).forEach(([k,v])=>x[k]=LV(v));
+    if(d.drop&&PG[d.k]) PG[d.k].items=PG[d.k].items.filter(y=>y.id!==d.id); if(d.ping) ping(d.ping,d.id); toast(d.ok||'✔ تم'); go(); },
+  del:async d=>{ await db.collection(d.c).doc(d.id).delete(); if(d.c==='shops') try{ await db.collection('photos').doc(d.id).delete(); }catch(e){}
+    if(PG[d.k]) PG[d.k].items=PG[d.k].items.filter(y=>y.id!==d.id); toast('🗑 حُذف'); go(); },
+  claimOk:async d=>{ const c=itemOf(d); await claimOk(c); PG[d.k].items=PG[d.k].items.filter(y=>y.id!==c.id); toast(c.kind==='plus'?'⭐ تفعّل اشتراك بلس':'✔ تأكّد التسديد'); go(); },
+  claimNo:async d=>{ await upd('payclaims',d.id,{status:'rejected',decidedAt:'$ts'}); PG[d.k].items=PG[d.k].items.filter(y=>y.id!==d.id); toast('رُفض طلب الدفع'); go(); },
+  shopEdit:async d=>shopEdit(itemOf(d),d.k),
+  vip:async d=>{ const s=itemOf(d), on=!s.vip; await upd('shops',s.id,on?{vip:true,feat:true,updatedAt:'$ts'}:{vip:false,updatedAt:'$ts'}); s.vip=on; if(on) s.feat=true;
+    await needSubs(); const it=SUBS.items[s.id]; if(it){ it.fee=on?(+PAY.vipPrice||25000):10000; it.plan=on?'gold':'basic'; await saveSubs(); } toast(on?'👑 فُعّلت الباقة الذهبية':'أُلغيت الباقة الذهبية'); go(); },
+  addSub:async d=>{ const s=itemOf(d); await needSubs(); const owner=prompt('اسم صاحب المحل:',''); if(owner===null) return; const fee=+prompt('المبلغ الشهري (دينار):','10000')||10000;
+    const free=confirm('هل الشهر الأول مجاني؟ (موافق = نعم)'), now=ymOf(new Date());
+    SUBS.items[s.id]={kind:'shop',ref:s.id,name:s.name||'',owner:owner.trim().slice(0,60),fee,phone:s.phone||'',start:free?ymAdd(now,1):now,active:true,payments:{}}; await saveSubs('➕ أُضيف الاشتراك'); go(); },
+  ledPaid:async d=>{ await ledPaid(JSON.parse(d.ids),d.lk); go(); },
+  soCancel:async d=>{ await storeCancel(itemOf(d)); toast('أُلغي الطلب وأُرجعت الكمية'); go(); },
+  cityCfg:async d=>cityCfgEdit(d.id),
+  cityToggle:async d=>{ const c=CITIES.find(x=>x.id===d.id); c.on=!c.on; await saveCities(); toast(c.on?'✔ فُعّلت':'⏸ أُوقفت'); go(); },
+  cityRen:async d=>{ const c=CITIES.find(x=>x.id===d.id); const n=prompt('اسم المدينة:',c.n); if(n===null) return; const s=prompt('السطر الثاني (اختياري):',c.sub||''); if(s===null) return;
+    if(n.trim().length<2) return toast('الاسم قصير'); c.n=n.trim().slice(0,30); c.sub=s.trim().slice(0,40); await saveCities(); toast('حُفظ'); go(); },
+  modShare:async d=>{ const m=itemOf(d), t=`أهلاً ${m.name} 🌿\nصرت مشرف «${cityN(m.cityId)}» في تطبيق سوق الدغارة بإيدك.\n1) افتح التطبيق ← ⚙️ الإعدادات ← 🏙️ دخول مشرف مدينة\n2) اكتب الرمز: ${m.id}-${m.key}\n⚠️ لا تشارك الرمز مع أحد.`;
+    try{ if(navigator.share) await navigator.share({text:t}); else { await navigator.clipboard.writeText(t); toast('📋 نُسخت رسالة الرمز'); } }catch(e){ prompt('انسخ الرسالة:',t); } },
+  stEdit:async d=>{ const p=itemOf(d); const pr=prompt('السعر (دينار):',p.price); if(pr===null) return; const q=prompt('الكمية المتوفرة:',p.qty); if(q===null) return;
+    const price=Math.round(+pr||0), qty=Math.max(0,Math.round(+q||0)); if(price<=0) return toast('السعر غير صحيح'); await upd('store',p.id,{price,qty}); p.price=price; p.qty=qty; toast('حُفظ'); go(); },
+  soCourier:async d=>{ const o=itemOf(d), el=document.querySelector(`[data-soc="${CSS.escape(o.id)}"]`), cid=el?el.value:''; if(!cid) return toast('اختر المندوب');
+    const p={courierId:cid,updatedAt:'$ts'}; if(o.status==='new') p.status='preparing'; await upd('storeOrders',o.id,p); Object.assign(o,{courierId:cid,status:p.status||o.status}); ping('storder',o.id); toast('🛵 أُسند للمندوب'); go(); }
+};
+$('view').addEventListener('click',async e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const d=b.dataset, f=H[d.a]; if(!f) return;
+  if(d.q&&!confirm(d.q)) return; b.disabled=true;
+  try{ await f(d,b); }catch(err){ console.error(err); toast('تعذّر: '+(err.code||err.message||'')); } finally{ b.disabled=false; } });
+$('view').addEventListener('change',e=>{ const el=e.target.closest('[data-f]'); if(!el||el.tagName==='BUTTON') return; F[el.dataset.f]=el.value; go(); });
+
+/* ================= 📊 الملخص ================= */
+async function vHome(){
+  const now=Date.now(), d0=new Date(); d0.setHours(0,0,0,0); const T0=TS.fromMillis(d0.getTime()), W0=TS.fromMillis(d0.getTime()-6*864e5);
+  const C=(c,f)=>cnt(c,f).catch(e=>{ console.error(c,e); return '—'; }), S=s=>[['status','==',s]];
+  const ACT=[['orders','🛍️ طلبات المحلات'],['multiorders','🧺 طلبات مجمّعة'],['errands','📦 مشاوير'],['storeOrders','💎 طلبات كنوز'],['rides','🚕 رحلات'],['bookings','📅 حجوزات المحلات'],['bookingsTrip','🚐 حجوزات النقل']];
+  const J={shA:C('shops',S('approved')),shP:C('shops',S('pending')),shR:C('shops',S('rejected')),shS:C('shops',S('suspended')),drA:C('drivers',S('approved')),drP:C('drivers',S('pending')),
+    teA:C('techs',S('approved')),teP:C('techs',S('pending')),co:C('couriers'),coOn:C('couriers',[['on','==',true]]),pc:C('payclaims',S('pending')),cl:C('classifieds',S('pending')),pp:C('paidpush',S('pending')),ev:C('events',S('pending'))};
+  ACT.forEach(([c])=>{ J[c+'D']=C(c,[['createdAt','>=',T0]]); J[c+'W']=C(c,[['createdAt','>=',W0]]); });
+  J.plus=db.collection('plusSubs').where('until','>=',TS.fromMillis(now)).where('until','<=',TS.fromMillis(now+7*864e5)).get().then(sn=>sn.docs.map(d=>({id:d.id,...d.data()}))).catch(e=>{ console.error(e); return null; });
+  const cs=ms(APPCFG.contestStart);
+  J.top=cs?db.collection('contestBoard').where('cs','==',cs).get().then(sn=>sn.docs.map(d=>d.data()).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,5)).catch(e=>{ console.error(e); return null; }):Promise.resolve(null);
+  const ks=Object.keys(J), vs=await Promise.all(Object.values(J)), X=Object.fromEntries(ks.map((k,i)=>[k,vs[i]]));
+  const K=(n,t,c,go)=>`<div class="kpi ${c||''}" ${go?`data-a="tab" data-v="${go[0]}" ${go[1]?`data-f="${go[1]}" data-fv="${go[2]}"`:''}`:''}><b>${n}</b><span>${t}</span></div>`, w=n=>+n>0?'warn':'';
+  const ce=ms(APPCFG.contestEnd);
+  return `<h3>🏪 المحلات</h3><div class="kpis">${K(X.shA,'✅ منشور','ok',['shops','shSt','approved'])}${K(X.shP,'⏳ بانتظار الموافقة',w(X.shP),['shops','shSt','pending'])}${K(X.shR,'⛔ مرفوض','',['shops','shSt','rejected'])}${K(X.shS,'⏸ موقوف','',['shops','shSt','suspended'])}</div>
+   <h3>👥 مقدّمو الخدمات</h3><div class="kpis">${K(X.drA,'🚐 سائق معتمد','',['transport'])}${K(X.drP,'🚐 سائق بانتظار',w(X.drP),['transport','drv','pending'])}${K(X.teA,'🔧 فني معتمد','',['techs'])}${K(X.teP,'🔧 فني بانتظار',w(X.teP),['techs','tech','pending'])}${K(X.co,'🛵 مندوب (المتاح الآن: '+X.coOn+')','',['couriers'])}</div>
+   <h3>🔔 بانتظارك</h3><div class="kpis">${K(X.pc,'📥 دفعات للتأكيد',w(X.pc),['claims'])}${K(X.cl,'🚗 إعلانات مبوّبة',w(X.cl),['cls'])}${K(X.pp,'📣 إشعارات مدفوعة',w(X.pp),['push'])}${K(X.ev,'🎉 فعاليات',w(X.ev),['events'])}</div>
+   <h3>📈 النشاط</h3>${tbl(['النوع','اليوم','آخر 7 أيام'],ACT.map(([c,t])=>[t,`<b>${X[c+'D']}</b>`,`<b>${X[c+'W']}</b>`]))}
+   <div class="grid2" style="margin-top:14px"><div><h3>⭐ اشتراكات بلس تنتهي خلال 7 أيام</h3>${X.plus===null?'<p class="err">تعذّرت القراءة</p>':tbl(['المشترك','الهاتف','ينتهي'],X.plus.sort((a,b)=>ms(a.until)-ms(b.until)).map(p=>[esc(p.name||'مشترك'),tel(p.phone),fd(p.until)]),'لا أحد ينتهي قريباً')}</div>
+   <div><h3>🏆 أكبر داعي — أفضل 5</h3>${!cs?'<p class="muted">لا توجد مسابقة حالياً — تُضبط من ⚙️ التطبيق</p>':X.top===null?'<p class="err">تعذّرت القراءة</p>':`<p class="muted">من ${fd(cs)} إلى ${fd(ce)}${ce&&ce<now?' — انتهت':''}</p>`+tbl(['#','الداعي','الكود','الدعوات'],X.top.map((t,i)=>[['🥇','🥈','🥉','4','5'][i],esc(t.name||'—'),`<span dir="ltr">${esc(t.ref)}</span>`,`<b>${+t.n||0}</b>`]),'لا مشاركين بعد')}</div></div>`;
+}
+
+/* ================= 📥 الدفعات (كل الأنواع) ================= */
+async function setClaim(id,st){ await upd('payclaims',id,{status:st,decidedAt:'$ts'}); }
+async function addAdminClaim(d){ return db.collection('payclaims').add({...d,uid:auth.currentUser.uid,status:'ok',createdAt:FV.serverTimestamp(),decidedAt:FV.serverTimestamp()}); }
+/* نفس claimApprove في التطبيق: تأكيد الدفع = تفعيل الميزة المدفوعة */
+async function claimOk(c){ const k=c.kind||'shop', now=Date.now();
+  if(k==='shop'||k==='courier'){ await needSubs(); const sid=c.ref||c.key; let it=SUBS.items[c.key];
+    if(k==='shop'){ it=SUBS.items[sid]; if(!it){ const s=await getDoc('shops',sid)||{}; it=SUBS.items[sid]={kind:'shop',ref:sid,name:s.name||'',owner:c.owner||'',fee:+PAY.vipPrice||25000,phone:s.phone||'',start:ymOf(new Date()),active:true,payments:{}}; }
+      it.plan='gold'; it.active=true; if(!(+it.fee>=(+PAY.vipPrice||25000))) it.fee=+PAY.vipPrice||25000; }
+    if(it){ it.payments=it.payments||{}; it.payments[c.ym]={amount:+c.amount||+it.fee||0,at:today(),method:c.method,txn:c.txn}; }
+    await setClaim(c.id,'ok');
+    if(k==='shop'){ const s=await getDoc('shops',sid); if(s&&!s.vip) await upd('shops',sid,{vip:true,feat:true,updatedAt:'$ts'}); }
+    await saveSubs(); return; }
+  if(k==='plus'){ const cr=db.collection('payclaims').doc(c.id), sr=db.collection('plusSubs').doc(c.ref);
+    await db.runTransaction(async t=>{ const cd=await t.get(cr), sd=await t.get(sr); if(!cd.exists||cd.data().status!=='pending') return; const old=sd.exists?ms(sd.data().until):0;
+      t.set(sr,{uid:c.ref,name:String(c.name||'').slice(0,60),phone:String(c.owner||'').slice(0,60),price:+c.amount||0,until:TS.fromMillis(Math.max(now,old)+30*864e5),updatedAt:FV.serverTimestamp()});
+      t.update(cr,{status:'ok',decidedAt:FV.serverTimestamp()}); }); return; }
+  if(k==='store'){ const o=await getDoc('storeOrders',c.ref); if(!o) throw new Error('طلب كنوز غير موجود'); if(!o.paid) await upd('storeOrders',o.id,{paid:true,updatedAt:'$ts'}); ping('storder',o.id); }
+  else if(k==='tmon'||k==='dmon'){ const col=k==='tmon'?'techs':'drivers', m=await getDoc(col,c.ref); if(m&&m.lastClaim!==c.id) await upd(col,c.ref,{payUntil:{$at:Math.max(now,ms(m.payUntil))+30*864e5},lastClaim:c.id}); }
+  else if(['tfee','dfee','cfee','sfee'].includes(k)){ const col={tfee:'techLedger',dfee:'driverLedger',cfee:'courierLedger',sfee:'shopLedger'}[k], id=c.ref+'_'+c.ym, l=await getDoc(col,id);
+    if(l) await upd(col,id,{paid:Math.min(+l.amount||0,(+l.paid||0)+(+c.amount||0)),paidAt:'$ts'}); }
+  else if(k==='boost'||k==='boostg'){ const s=await getDoc('shops',c.ref); if(s){ const on=ms(s.boostUntil)>now; await upd('shops',c.ref,{boostScope:k==='boostg'||(on&&s.boostScope==='gov')?'gov':'city',boostUntil:Math.max(now,ms(s.boostUntil))+7*864e5,updatedAt:'$ts'}); } }
+  else if(k==='push'){ await upd('paidpush',c.ref,{status:'approved',approvedAt:'$ts'}); ping('paidpush',c.ref); }
+  else if(k==='ad'){ await upd('classifieds',c.ref,{status:'approved',expiresAt:{$at:now+30*864e5}}); }
+  else if(k==='event'){ await upd('events',c.ref,{status:'approved',featured:true}); ping('featevent',c.ref); }
+  await setClaim(c.id,'ok'); }
+async function vClaims(){ const k='claims';
+  return `<h3>📥 دفعات بانتظار تأكيدك</h3><p class="muted">«✔ وصلني» يفعّل الميزة المدفوعة مباشرة (الباقة، التميّز، الإشعار، الإعلان، بلس، المستحقات…).</p>`+
+  await listView(k,()=>db.collection('payclaims').where('status','==','pending'),[
+    ['النوع',c=>`<b>${QK[c.kind||'shop']||esc(c.kind)}</b>`],['الاسم',c=>`<b>${esc(c.name||'')}</b><br><span class="muted">${esc(c.owner||'')}</span>`],
+    ['الفترة',c=>/^\d{4}-\d{2}$/.test(c.ym||'')&&+c.ym.slice(5)<=12&&/^(shop|courier|plus|tmon|dmon)$/.test(c.kind||'shop')?ymLabel(c.ym):`<span dir="ltr">${esc(c.ym||'')}</span>`],
+    ['المبلغ',c=>`<b>${iqd(c.amount)}</b>`],['الطريقة',c=>`${PAY_M[c.method]||esc(c.method)}<br><b dir="ltr">${esc(c.txn)}</b>`],['أُرسل',c=>fd(c.createdAt)]],
+   {n:50,acts:c=>B('✔ وصلني','g',{a:'claimOk',id:c.id,k})+B('✕ لم يصل','r',{a:'claimNo',id:c.id,k,q:'رفض هذه الدفعة؟ سيرى صاحبها أنها رُفضت.'}),empty:'لا توجد دفعات معلّقة 👍'}); }
+
+/* ================= 🏪 المحلات ================= */
+async function vShops(){ const st=F.shSt, cat=F.shCat, key='shops|'+st+'|'+cat, q=F.shQ.trim();
+  const qf=()=>{ let x=db.collection('shops').where('status','==',st); if(cat) x=x.where('cat','==',cat); return x; };
+  if(q) await loadAll(key,qf); if(st==='approved'||st==='pending') await needSubs().catch(()=>{});
+  const flt=s=>(!F.shCity||cOf(s)===F.shCity)&&(!q||sMatch(q,[s.name,s.addr,s.phone,s.desc,CATN[s.cat]].join(' ')));
+  const ym=ymOf(new Date()), ss=s=>{ const it=SUBS&&SUBS.items[s.id]; return it?subStatus(it,ym):null; };
+  const head=`<div class="tools"><h3 style="margin:0">🏪 المحلات</h3></div>${subt([['pending','⏳ بانتظار'],['approved','✅ منشورة'],['rejected','⛔ مرفوضة'],['suspended','⏸ موقوفة']],st,'shSt')}
+   <div class="tools"><input id="shQ" placeholder="🔎 بحث بالاسم أو الهاتف أو العنوان" value="${esc(F.shQ)}" style="min-width:240px">
+   <select data-f="shCity">${cityOpts(F.shCity,true)}</select><select data-f="shCat"><option value="">🗂️ كل الأقسام</option>${Object.entries(CATN).map(([k,n])=>`<option value="${k}" ${k===cat?'selected':''}>${n}</option>`).join('')}</select></div>`;
+  const acts=s=>{ const d={c:'shops',id:s.id,k:key}, A=[];
+    if(s.status!=='approved') A.push(B(s.status==='pending'?'✔ نشر':'▶ إعادة النشر','g',{...d,a:'set',p:{status:'approved',updatedAt:'$ts'},drop:1,ok:'✔ نُشر المحل'}));
+    if(s.status==='pending') A.push(B('⛔ رفض','r',{...d,a:'set',p:{status:'rejected',updatedAt:'$ts'},drop:1,q:'رفض المحل «'+s.name+'»؟',ok:'رُفض'}));
+    if(s.status==='approved') A.push(B('⏸ إيقاف','r',{...d,a:'set',p:{status:'suspended',updatedAt:'$ts'},drop:1,q:'إيقاف المحل «'+s.name+'» وإخفاؤه عن الزبائن؟',ok:'⏸ أُوقف'}));
+    A.push(B('✏️ تعديل','',{a:'shopEdit',id:s.id,k:key}), B(s.feat?'☆ إلغاء التمييز':'⭐ تمييز','',{...d,a:'set',p:{feat:!s.feat,updatedAt:'$ts'}}), B(s.vip?'✕ الذهبية':'👑 ذهبية','y',{a:'vip',id:s.id,k:key}));
+    if(s.status==='approved'&&SUBS&&!SUBS.items[s.id]) A.push(B('➕ اشتراك','p',{a:'addSub',id:s.id,k:key}));
+    A.push(B('🗑 حذف','r',{...d,a:'del',q:'حذف المحل «'+s.name+'» نهائياً مع صورته؟ لا يمكن التراجع.'})); return A.join(''); };
+  const body=await listView(key,qf,[
+    ['المحل',s=>`${img(s.thumb)}<b>${esc(s.name)}</b>${s.vip?' <span class="tag" style="background:#FEF3C7">👑 ذهبي</span>':''}${s.feat?' <span class="tag">⭐ مميز</span>':''}<br><span class="muted">${esc(s.addr||'')}</span>`],
+    ['القسم',s=>esc(CATN[s.cat]||s.cat||'')],['المدينة',s=>esc(cityN(cOf(s)))],['الهاتف',s=>tel(s.phone)],['الحالة',s=>tag(s.status)],
+    ['الاشتراك',s=>{ const x=ss(s); return x?`<span class="tag ${x.k}">${x.t}</span>`:'<span class="muted">—</span>'; }],['أُضيف',s=>fd(s.createdAt)]],{n:40,filter:flt,acts,empty:'لا توجد محلات هنا'});
+  return [head+body,()=>{ const i=$('shQ'); let t; i.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ F.shQ=i.value; go().then(()=>{ const j=$('shQ'); if(j){ j.focus(); j.setSelectionRange(j.value.length,j.value.length); } }); },450); }; }]; }
+function shopEdit(s,key){ const f=(id,l,v,mx,t)=>`<label>${l}</label><input id="${id}" ${t?`type="${t}" step="any" dir="ltr"`:''} maxlength="${mx||60}" value="${esc(v??'')}">`;
+  modal('✏️ تعديل المحل',`<div class="fm">${f('eN','الاسم',s.name,60)}<div class="two"><div><label>القسم</label><select id="eC">${Object.entries(CATN).map(([k,n])=>`<option value="${k}" ${k===s.cat?'selected':''}>${n}</option>`).join('')}${CATN[s.cat]?'':`<option value="${esc(s.cat)}" selected>${esc(s.cat)}</option>`}</select></div>
+   <div><label>المدينة</label><select id="eCi">${cityOpts(cOf(s))}</select></div></div>
+   <div class="two"><div>${f('eP','الهاتف',s.phone,20)}</div><div>${f('eH','الدوام',s.hours,40)}</div></div>${f('eA','العنوان',s.addr,80)}
+   <label>الوصف</label><textarea id="eD" maxlength="160" rows="2">${esc(s.desc||'')}</textarea>
+   <div class="two"><div>${f('eO','العرض',s.offer,120)}</div><div><label>العرض حتى</label><input id="eOu" type="date" dir="ltr" value="${esc(s.offerUntil||'')}"></div></div>
+   <div class="two"><div>${f('eLa','خط العرض lat',s.lat,20,'number')}</div><div>${f('eLn','خط الطول lng',s.lng,20,'number')}</div></div>
+   <div class="err" id="eE"></div><button type="button" class="btn p" id="eS" style="width:100%;padding:11px">💾 حفظ</button></div>`);
+  $('eS').onclick=async()=>{ const v=id=>$(id).value.trim(), la=+v('eLa'), ln=+v('eLn');
+    const p={name:v('eN').slice(0,60),cat:v('eC'),cityId:v('eCi'),phone:v('eP').slice(0,20),hours:v('eH').slice(0,40),addr:v('eA').slice(0,80),desc:v('eD').slice(0,160),offer:v('eO').slice(0,120),offerUntil:v('eOu').slice(0,10),lat:la,lng:ln,updatedAt:'$ts'};
+    if(p.name.length<2) return $('eE').textContent='الاسم قصير';
+    if(!(la>31&&la<32.7&&ln>44.2&&ln<46.2)) return $('eE').textContent='الموقع خارج حدود محافظة الديوانية';
+    $('eS').disabled=true; try{ await upd('shops',s.id,p); Object.entries(p).forEach(([k,x])=>s[k]=LV(x)); closeM(); toast('✔ حُفظ المحل'); go(); }catch(e){ console.error(e); $('eE').textContent='تعذّر الحفظ: '+(e.code||''); $('eS').disabled=false; } }; }
+
+/* ================= 👑 الباقة الذهبية (config/subs + subpub) ================= */
+async function needSubs(){ if(SUBS) return SUBS; const d=await db.collection('config').doc('subs').get(), sb=d.exists?d.data():{}; SUBS={dueDay:sb.dueDay||1,grace:(sb.grace??4),items:sb.items||{}}; return SUBS; }
+function subStatus(it,ym){ const pay=it.payments||{};
   if(it.active===false && !pay[ym]) return {k:'off',t:'⏸ موقوف'};
   if(it.start && ym<it.start) return {k:'none',t:'🎁 الشهر المجاني'};
   if(pay[ym]) return {k:'paid',t:'✅ مدفوع '+(pay[ym].at||'')};
@@ -115,193 +338,43 @@ function subStatus(it,ym){
   const day=new Date().getDate(), due=+SUBS.dueDay||1, g=+SUBS.grace||0;
   if(it.start && ym===it.start && ym===now) return {k:'due',t:'⏳ مستحق — أول شهر'};
   if(ym<now || day>due+g) return {k:'late',t:'🔴 متأخر'};
-  return {k:'due',t:'⏳ مستحق حتى يوم '+(due+g)};
-}
+  return {k:'due',t:'⏳ مستحق حتى يوم '+(due+g)}; }
+/* نفس pubOf في التطبيق (مع plan) */
 function pubOf(k,it){ const paid={}; Object.entries(it.payments||{}).forEach(([m,p])=>paid[m]={at:p.at||'',method:p.method||''});
-  return {kind:it.kind||'shop',ref:it.ref||k,owner:it.owner||'',name:it.name||'',fee:+it.fee||0,start:it.start||'',active:it.active!==false,paid,dueDay:+SUBS.dueDay||1,grace:+(SUBS.grace??4)}; }
-async function saveSubs(msg){
-  await db.collection('config').doc('subs').set(SUBS);
-  const e=Object.entries(SUBS.items||{});
-  for(let i=0;i<e.length;i+=400){ const b=db.batch(); e.slice(i,i+400).forEach(([k,it])=>b.set(db.collection('subpub').doc(k),pubOf(k,it))); await b.commit(); }
-  if(msg) toast(msg);
-}
-const subName=(k,it)=> (it.kind||'shop')==='courier' ? '🛵 '+((COURIERS.find(c=>c.id===(it.ref||k.slice(2)))||{}).name||it.name||'مندوب') : '🏪 '+((SHOPS.find(s=>s.id===k)||{}).name||it.name||'محل');
-
-async function loadAll(){
-  $('view').innerHTML='<p class="muted">جاري التحميل…</p>';
-  const g=async(f,d)=>{ try{ return await f(); }catch(e){ console.error(e); return d; } };
-  const [sh,sb,cl,ev,bn,dn,cr,ap]=await Promise.all([
-    g(async()=>(await db.collection('shops').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
-    g(async()=>{ const d=await db.collection('config').doc('subs').get(); return d.exists?d.data():{}; },{}),
-    g(async()=>(await db.collection('payclaims').where('status','==','pending').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
-    g(async()=>(await db.collection('events').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
-    g(async()=>(await db.collection('banners').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
-    g(async()=>(await db.collection('donors').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
-    g(async()=>(await db.collection('couriers').get()).docs.map(d=>({id:d.id,...d.data()})),[]),
-    g(async()=>{ const d=await db.collection('config').doc('app').get(); return d.exists?d.data():{}; },{})
-  ]);
-  SHOPS=sh; SUBS={dueDay:sb.dueDay||1,grace:(sb.grace??4),items:sb.items||{}}; CLAIMS=cl; EVENTS=ev; BANNERS=bn; DONORS=dn; COURIERS=cr; APPCFG=ap;
-  render();
-}
-
-function tabs(){
-  const pend=SHOPS.filter(s=>s.status!=='approved').length, evp=EVENTS.filter(e=>e.status==='pending').length;
-  const T=[['home','📊 الملخص',0],['shops','🏪 المحلات',pend],['subs','💳 الاشتراكات',CLAIMS.length],['events','🎉 الفعاليات',evp],['banners','📢 البانرات',0],['donors','🩸 المتبرعون',0],['news','🔔 إشعار للجميع',0]];
-  $('tabs').innerHTML=T.map(([k,n,b])=>`<button class="${TAB===k?'on':''}" data-t="${k}">${n}${b?`<span class="b">${b}</span>`:''}</button>`).join('')+'<button data-t="reload">🔄 تحديث</button>';
-  $('tabs').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{ if(x.dataset.t==='reload') return loadAll(); TAB=x.dataset.t; Q=''; render(); });
-}
-
-function render(){ tabs(); ({home:vHome,shops:vShops,subs:vSubs,events:vEvents,banners:vBanners,donors:vDonors,news:vNews})[TAB](); }
-
-function vHome(){
-  const ym=ymOf(new Date()), items=Object.entries(SUBS.items);
-  const st=items.map(([k,it])=>subStatus(it,ym).k);
-  const paid=items.filter(([k,it])=>subStatus(it,ym).k==='paid');
-  const got=paid.reduce((s,[k,it])=>s+(+((it.payments||{})[ym]||{}).amount||+it.fee||0),0);
-  const exp=items.filter(([k,it])=>!['off','none'].includes(subStatus(it,ym).k)).reduce((s,[k,it])=>s+(+it.fee||0),0);
-  const K=(n,t,c)=>`<div class="kpi ${c||''}"><b>${n}</b><span>${t}</span></div>`;
-  $('view').innerHTML=`<h3>📊 ملخص ${ymLabel(ym)}</h3><div class="kpis">
-    ${K(SHOPS.filter(s=>s.status==='approved').length,'محل منشور')}
-    ${K(SHOPS.filter(s=>s.status!=='approved').length,'محل بانتظار الموافقة',SHOPS.some(s=>s.status!=='approved')?'warn':'')}
-    ${K(SHOPS.filter(s=>s.vip).length,'👑 باقة ذهبية')}
-    ${K(items.length,'مشترك (محلات ومندوبون)')}
-    ${K(st.filter(x=>x==='paid').length,'✅ دفعوا هذا الشهر','ok')}
-    ${K(st.filter(x=>x==='late').length,'🔴 متأخرون',st.includes('late')?'warn':'')}
-    ${K(iqd(got),'المحصَّل هذا الشهر','ok')}
-    ${K(iqd(exp),'المتوقَّع هذا الشهر')}
-    ${K(CLAIMS.length,'🔔 دفعات بانتظار تأكيدك',CLAIMS.length?'warn':'')}
-    ${K(EVENTS.filter(e=>e.status==='pending').length,'فعاليات بانتظار المراجعة')}
-    ${K(DONORS.length,'🩸 متبرع دم')}
-    ${K(BANNERS.filter(b=>!b.until||b.until>=today()).length,'📢 بانر فعّال')}
-  </div>`;
-}
-
-function vShops(){
-  const q=Q.trim(); let L=SHOPS.filter(s=>!q||(s.name||'').includes(q)||(s.phone||'').includes(q));
-  L.sort((a,b)=>(a.status==='approved'?1:0)-(b.status==='approved'?1:0)||(b.vip?1:0)-(a.vip?1:0)||(a.name||'').localeCompare(b.name||''));
-  $('view').innerHTML=`<div class="tools"><h3 style="margin:0">🏪 المحلات (${SHOPS.length})</h3><input id="q" placeholder="🔎 بحث بالاسم أو الهاتف" value="${esc(Q)}"></div>
-   <table><tr><th>المحل</th><th>القسم</th><th>الهاتف</th><th>الحالة</th><th>الاشتراك</th><th>إجراءات</th></tr>
-   ${L.map(s=>{ const it=SUBS.items[s.id]; const ss=it?subStatus(it,ymOf(new Date())):null;
-     return `<tr><td><b>${esc(s.name)}</b>${s.vip?' <span class="tag" style="background:#FEF3C7">👑 ذهبي</span>':s.feat?' <span class="tag">⭐ مميز</span>':''}<br><span class="muted">${esc(s.addr||'')}</span></td>
-      <td>${esc(CATN[s.cat]||s.cat||'')}</td><td dir="ltr">${esc(s.phone||'')}</td>
-      <td>${s.status==='approved'?'<span class="tag paid">منشور</span>':'<span class="tag due">بانتظار</span>'}</td>
-      <td>${ss?`<span class="tag ${ss.k}">${ss.t}</span>`:'<span class="muted">—</span>'}</td>
-      <td>${s.status!=='approved'?`<button class="btn g" data-a="approve" data-id="${s.id}">✔ نشر</button>`:''}
-        <button class="btn" data-a="feat" data-id="${s.id}">${s.feat?'☆ إلغاء التمييز':'⭐ تمييز'}</button>
-        <button class="btn y" data-a="vip" data-id="${s.id}">${s.vip?'✕ الذهبية':'👑 ذهبية'}</button>
-        ${!it&&s.status==='approved'?`<button class="btn p" data-a="sub" data-id="${s.id}">➕ اشتراك</button>`:''}</td></tr>`; }).join('')}</table>`;
-  $('q').oninput=e=>{ Q=e.target.value; const p=e.target.selectionStart; vShops(); $('q').focus(); $('q').setSelectionRange(p,p); };
-  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const s=SHOPS.find(x=>x.id===b.dataset.id); if(!s) return;
-    try{
-      if(b.dataset.a==='approve'){ await db.collection('shops').doc(s.id).update({status:'approved'}); s.status='approved'; toast('✔ نُشر المحل'); }
-      if(b.dataset.a==='feat'){ await db.collection('shops').doc(s.id).update({feat:!s.feat}); s.feat=!s.feat; toast('حُفظ'); }
-      if(b.dataset.a==='vip'){ const on=!s.vip; await db.collection('shops').doc(s.id).update(on?{vip:true,feat:true}:{vip:false}); s.vip=on; if(on) s.feat=true;
-        const it=SUBS.items[s.id]; if(it){ it.fee=on?25000:10000; it.plan=on?'gold':'basic'; await saveSubs(); } toast(on?'👑 فُعّلت الباقة الذهبية':'أُلغيت الباقة الذهبية'); }
-      if(b.dataset.a==='sub'){ const owner=prompt('اسم صاحب المحل:',''); if(owner===null) return; const fee=+prompt('المبلغ الشهري (دينار):','10000')||10000;
-        const free=confirm('هل الشهر الأول مجاني؟ (موافق = نعم)'); const now=ymOf(new Date());
-        SUBS.items[s.id]={kind:'shop',ref:s.id,name:s.name||'',owner:owner.trim().slice(0,60),fee,phone:s.phone||'',start:free?ymAdd(now,1):now,active:true,payments:{}};
-        await saveSubs('➕ أُضيف الاشتراك'); }
-      vShops();
-    }catch(e){ console.error(e); toast('تعذّر الحفظ: '+(e.code||'')); } });
-}
-
-function vSubs(){
-  const ym=ymOf(new Date()), rows=Object.entries(SUBS.items).sort((a,b)=>{ const o={late:0,due:1,paid:2,none:3,off:4}; return o[subStatus(a[1],ym).k]-o[subStatus(b[1],ym).k]; });
-  $('view').innerHTML=`<div class="grid2"><div>
-    <h3>🔔 دفعات بانتظار تأكيدك (${CLAIMS.length})</h3>
-    ${CLAIMS.length?`<table><tr><th>المشترك</th><th>الشهر</th><th>المبلغ</th><th>الطريقة / رقم العملية</th><th></th></tr>${CLAIMS.map(c=>`<tr><td><b>${esc(c.name||'')}</b><br><span class="muted">${esc(c.owner||'')}</span></td><td>${ymLabel(c.ym)}</td><td>${iqd(c.amount)}</td><td>${PAY_M[c.method]||c.method}<br><b dir="ltr">${esc(c.txn)}</b></td>
-      <td><button class="btn g" data-c="ok" data-id="${c.id}">✔ وصلني</button><button class="btn r" data-c="no" data-id="${c.id}">✕ لم يصل</button></td></tr>`).join('')}</table>`:'<p class="muted">لا توجد دفعات معلّقة 👍</p>'}
-    </div><div>
-    <h3>⚙️ إعدادات التسديد</h3>
-    <div class="tools">من يوم <input id="dd" type="number" min="1" max="28" value="${SUBS.dueDay}" style="width:70px"> + سماح <input id="gr" type="number" min="0" max="25" value="${SUBS.grace}" style="width:70px"> أيام <button class="btn p" id="sv">حفظ</button></div>
-    <p class="muted">الدفع من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)} من كل شهر</p>
-    </div></div>
+  return {kind:it.kind||'shop',plan:it.plan||'basic',ref:it.ref||k,owner:it.owner||'',name:it.name||'',fee:+it.fee||0,start:it.start||'',active:it.active!==false,paid,dueDay:+SUBS.dueDay||1,grace:+(SUBS.grace??4)}; }
+async function saveSubs(msg){ await db.collection('config').doc('subs').set(SUBS);
+  const e=Object.entries(SUBS.items||{}); for(let i=0;i<e.length;i+=400){ const b=db.batch(); e.slice(i,i+400).forEach(([k,it])=>b.set(db.collection('subpub').doc(k),pubOf(k,it))); await b.commit(); }
+  if(msg) toast(msg); }
+const subName=(k,it)=>(it.kind||'shop')==='courier'?'🛵 '+(it.name||'مندوب'):'🏪 '+(it.name||'محل');
+async function vSubs(){ await needSubs(); const ym=ymOf(new Date()), o={late:0,due:1,paid:2,none:3,off:4}, rows=Object.entries(SUBS.items).sort((a,b)=>o[subStatus(a[1],ym).k]-o[subStatus(b[1],ym).k]);
+  const html=`<div class="grid2"><div><h3>🔔 دفعات الاشتراكات</h3><p class="muted">كل الدفعات (ومنها الباقة الذهبية) تُؤكَّد من تبويب <button type="button" class="btn y" data-a="tab" data-v="claims">📥 الدفعات</button></p></div>
+    <div><h3>⚙️ إعدادات التسديد</h3><div class="tools">من يوم <input id="dd" type="number" min="1" max="28" value="${SUBS.dueDay}" style="width:70px"> + سماح <input id="gr" type="number" min="0" max="25" value="${SUBS.grace}" style="width:70px"> أيام <button type="button" class="btn p" id="sv">حفظ</button></div>
+    <p class="muted">الدفع من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)} من كل شهر</p></div></div>
     <h3 style="margin-top:18px">💳 كل المشتركين — ${ymLabel(ym)}</h3>
-    <table><tr><th>المشترك</th><th>صاحب الاشتراك</th><th>المبلغ</th><th>الحالة</th><th>واتساب</th><th>إجراءات</th></tr>
-    ${rows.map(([k,it])=>{ const s=subStatus(it,ym), wa=String(it.phone||'').replace(/[^\d]/g,'').replace(/^0/,'964');
-      const msg=encodeURIComponent(`السلام عليكم 🌷\nتذكير بالاشتراك الشهري في تطبيق سوق الدغارة بإيدك عن شهر ${ymLabel(ym)}: ${iqd(it.fee)}\nالتسديد من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)}، من داخل التطبيق ← 💳 اشتراكي. شكراً لثقتكم 💚`);
-      return `<tr><td><b>${esc(subName(k,it))}</b></td><td>${esc(it.owner||'')}</td><td>${iqd(it.fee)}</td><td><span class="tag ${s.k}">${s.t}</span></td>
-       <td>${wa?`<a class="btn" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">💬 تذكير</a>`:''}</td>
-       <td>${s.k!=='paid'&&s.k!=='none'?`<button class="btn g" data-p="${k}">💵 سُدِّد يدوياً</button>`:''}<button class="btn" data-f="${k}">✏️ المبلغ</button><button class="btn" data-o="${k}">${it.active===false?'▶ تفعيل':'⏸ إيقاف'}</button></td></tr>`; }).join('')}</table>`;
-  $('sv').onclick=async()=>{ SUBS.dueDay=Math.min(28,Math.max(1,+$('dd').value||1)); SUBS.grace=Math.min(25,Math.max(0,+$('gr').value||0)); try{ await saveSubs('حُفظت الإعدادات'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } };
-  $('view').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{ const c=CLAIMS.find(x=>x.id===b.dataset.id); if(!c) return;
-    try{ if(b.dataset.c==='ok'){ const it=SUBS.items[c.key]; if(it){ it.payments=it.payments||{}; it.payments[c.ym]={amount:+c.amount||+it.fee||0,at:today(),method:c.method,txn:c.txn}; await saveSubs(); } }
-      await db.collection('payclaims').doc(c.id).update({status:b.dataset.c==='ok'?'ok':'rejected'}); CLAIMS=CLAIMS.filter(x=>x.id!==c.id); toast(b.dataset.c==='ok'?'✔ تأكّد التسديد':'رُفض'); vSubs(); }
-    catch(e){ console.error(e); toast('تعذّر الحفظ'); } });
-  $('view').querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ const it=SUBS.items[b.dataset.p]; if(!confirm('تسجيل دفعة شهر '+ymLabel(ym)+' ('+iqd(it.fee)+')؟')) return;
-    it.payments=it.payments||{}; it.payments[ym]={amount:+it.fee||0,at:today(),method:'cash'}; try{ await saveSubs('✔ سُجّلت الدفعة'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } });
-  $('view').querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{ const it=SUBS.items[b.dataset.f]; const v=prompt('المبلغ الشهري الجديد:',it.fee); if(v===null) return; it.fee=Math.max(0,Math.round(+v||0)); try{ await saveSubs('حُفظ المبلغ'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } });
-  $('view').querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{ const it=SUBS.items[b.dataset.o]; it.active=it.active===false; try{ await saveSubs(it.active?'▶ فُعّل':'⏸ أُوقف'); vSubs(); }catch(e){ toast('تعذّر الحفظ'); } });
-}
+    ${tbl(['المشترك','صاحب الاشتراك','المبلغ','الحالة','واتساب','إجراءات'],rows.map(([k,it])=>{ const s=subStatus(it,ym), wa=String(it.phone||'').replace(/[^\d]/g,'').replace(/^0/,'964');
+      const msg=encodeURIComponent(`السلام عليكم 🌷\nتذكير بالاشتراك الشهري في تطبيق سوق الدغارة بإيدك عن شهر ${AR_MONTHS[new Date().getMonth()]}: ${iqd(it.fee)}\nالتسديد من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)}، من داخل التطبيق ← 💳 اشتراكي. شكراً لثقتكم 💚`);
+      return [`<b>${esc(subName(k,it))}</b>${it.plan==='gold'?' 👑':''}`,esc(it.owner||''),iqd(it.fee),`<span class="tag ${s.k}">${s.t}</span>`,wa?`<a class="btn" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">💬 تذكير</a>`:'',
+        `${s.k!=='paid'&&s.k!=='none'?`<button type="button" class="btn g" data-sp="${esc(k)}">💵 سُدِّد يدوياً</button>`:''}<button type="button" class="btn" data-sf="${esc(k)}">✏️ المبلغ</button><button type="button" class="btn" data-so="${esc(k)}">${it.active===false?'▶ تفعيل':'⏸ إيقاف'}</button>`]; }),'لا مشتركين')}`;
+  return [html,()=>{ const V2=$('view'), q=(s,f)=>V2.querySelectorAll(s).forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await f(b); }catch(e){ console.error(e); toast('تعذّر الحفظ'); } b.disabled=false; });
+    $('sv').onclick=async()=>{ SUBS.dueDay=Math.min(28,Math.max(1,+$('dd').value||1)); SUBS.grace=Math.min(25,Math.max(0,+$('gr').value||0)); try{ await saveSubs('حُفظت الإعدادات'); go(); }catch(e){ toast('تعذّر الحفظ'); } };
+    q('[data-sp]',async b=>{ const it=SUBS.items[b.dataset.sp]; if(!confirm('تسجيل دفعة شهر '+ymLabel(ym)+' ('+iqd(it.fee)+')؟')) return; it.payments=it.payments||{}; it.payments[ym]={amount:+it.fee||0,at:today(),method:'cash'}; await saveSubs('✔ سُجّلت الدفعة'); go(); });
+    q('[data-sf]',async b=>{ const it=SUBS.items[b.dataset.sf], v=prompt('المبلغ الشهري الجديد:',it.fee); if(v===null) return; it.fee=Math.max(0,Math.round(+v||0)); await saveSubs('حُفظ المبلغ'); go(); });
+    q('[data-so]',async b=>{ const it=SUBS.items[b.dataset.so]; if(it.active!==false&&!confirm('إيقاف هذا الاشتراك؟')) return; it.active=it.active===false; await saveSubs(it.active?'▶ فُعّل':'⏸ أُوقف'); go(); }); }]; }
+</script>
 
-function vEvents(){
-  const K={event:'🎉 فعالية',charity:'🤲 خيري',condolence:'🖤 فاتحة'};
-  const L=[...EVENTS].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(b.date||'').localeCompare(String(a.date||'')));
-  $('view').innerHTML=`<h3>🎉 الفعاليات والخير والفاتحة (${EVENTS.length})</h3><table><tr><th>العنوان</th><th>النوع</th><th>التاريخ</th><th>المكان</th><th>التفاصيل</th><th>الحالة</th><th></th></tr>
-   ${L.map(e=>`<tr><td><b>${esc(e.title)}</b></td><td>${K[e.kind]||''}</td><td>${esc(e.date||'')}</td><td>${esc(e.place||'')}</td><td class="muted">${esc(e.desc||'')}${e.phone?'<br>📞 '+esc(e.phone):''}</td>
-    <td>${e.status==='pending'?'<span class="tag due">بانتظار</span>':'<span class="tag paid">منشور</span>'}</td>
-    <td>${e.status==='pending'?`<button class="btn g" data-e="ok" data-id="${e.id}">✔ نشر</button>`:''}<button class="btn r" data-e="del" data-id="${e.id}">🗑</button></td></tr>`).join('')}</table>`;
-  $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.id;
-    try{ if(b.dataset.e==='ok'){ await db.collection('events').doc(id).update({status:'approved'}); EVENTS.find(x=>x.id===id).status='approved'; }
-      else { if(!confirm('حذف نهائي؟')) return; await db.collection('events').doc(id).delete(); EVENTS=EVENTS.filter(x=>x.id!==id); }
-      toast('تم'); render(); }catch(e){ toast('تعذّر الحفظ'); } });
-}
-
-function vBanners(){
-  const opts=SHOPS.filter(s=>s.status==='approved').map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
-  $('view').innerHTML=`<h3>📢 بانرات الإعلانات</h3>
-   <table><tr><th>البانر</th><th>المحل</th><th>حتى</th><th></th></tr>${BANNERS.map(b=>`<tr><td>${b.img?`<img src="${b.img}" style="height:46px;border-radius:8px;vertical-align:middle;margin-left:8px">`:esc(b.ico||'📢')} <b>${esc(b.text)}</b><br><span class="muted">${esc(b.sub||'')}</span></td>
-    <td>${esc((SHOPS.find(s=>s.id===b.shopId)||{}).name||'—')}</td><td>${esc(b.until||'')}${b.until&&b.until<today()?' <span class="tag late">منتهٍ</span>':''}</td><td><button class="btn r" data-b="${b.id}">🗑 حذف</button></td></tr>`).join('')}</table>
-   <h3 style="margin-top:18px">➕ بانر جديد</h3>
-   <div class="tools"><input id="bt" maxlength="40" placeholder="العنوان"><input id="bs" maxlength="70" placeholder="السطر الثاني" style="min-width:260px"><input id="bi" maxlength="4" value="📢" style="width:60px">
-    <select id="bsh"><option value="">— بدون محل —</option>${opts}</select><input id="bd" type="number" min="1" max="90" value="7" style="width:80px"> يوم <button class="btn p" id="badd">نشر</button></div>`;
-  $('view').querySelectorAll('[data-b]').forEach(x=>x.onclick=async()=>{ if(!confirm('حذف البانر؟')) return; try{ await db.collection('banners').doc(x.dataset.b).delete(); BANNERS=BANNERS.filter(b=>b.id!==x.dataset.b); vBanners(); }catch(e){ toast('تعذّر الحذف'); } });
-  $('badd').onclick=async()=>{ const t=$('bt').value.trim(); if(t.length<2){ toast('اكتب العنوان'); return; }
-    const d={text:t,sub:$('bs').value.trim(),ico:$('bi').value.trim()||'📢',shopId:$('bsh').value,until:new Date(Date.now()+Math.min(90,Math.max(1,+$('bd').value||7))*864e5).toISOString().slice(0,10),img:''};
-    try{ const r=await db.collection('banners').add(d); BANNERS.unshift({id:r.id,...d}); toast('📢 نُشر'); vBanners(); }catch(e){ toast('تعذّر النشر'); } };
-}
-
-function vDonors(){
-  const B=['O+','O-','A+','A-','B+','B-','AB+','AB-'];
-  $('view').innerHTML=`<h3>🩸 متبرعو الدم (${DONORS.length})</h3>
-   <div class="tools">${B.map(b=>`<span class="tag" dir="ltr">${b}: ${DONORS.filter(d=>d.blood===b).length}</span>`).join(' ')}</div>
-   <table><tr><th>الاسم</th><th>الفصيلة</th><th>الهاتف</th><th>المنطقة</th><th>الحالة</th><th></th></tr>
-   ${DONORS.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td dir="ltr"><b>${esc(d.blood)}</b></td><td dir="ltr">${esc(d.phone)}</td><td>${esc(d.area||'')}</td><td>${d.avail?'<span class="tag paid">متاح</span>':'<span class="tag off">غير متاح</span>'}</td><td><button class="btn r" data-d="${d.id}">🗑</button></td></tr>`).join('')}</table>`;
-  $('view').querySelectorAll('[data-d]').forEach(x=>x.onclick=async()=>{ if(!confirm('حذف المتبرع من القائمة؟')) return; try{ await db.collection('donors').doc(x.dataset.d).delete(); DONORS=DONORS.filter(d=>d.id!==x.dataset.d); vDonors(); }catch(e){ toast('تعذّر الحذف'); } });
-}
-
-function vNews(){
-  const a=Array.isArray(APPCFG.news)?APPCFG.news:[];
-  $('view').innerHTML=`<h3>🔔 إشعار لكل مستخدمي التطبيق</h3>
-   <p class="muted">يظهر في جرس التطبيق، ويصل كإشعار حقيقي على موبايلات الجميع بعد تفعيل خادم الإشعارات.</p>
-   <textarea id="nt" maxlength="160" rows="3" style="width:100%" placeholder="مثال: 🎉 افتتاح محل جديد في الدغارة — خصم 20% اليوم فقط"></textarea>
-   <p><button class="btn y" id="ns">📢 إرسال للجميع</button></p>
-   <h3>⚙️ رابط خادم الإشعارات (Cloudflare)</h3>
-   <div class="tools"><input id="pu" dir="ltr" style="min-width:420px" placeholder="https://daghara-push.xxxx.workers.dev" value="${esc(APPCFG.pushUrl||'')}"><button class="btn p" id="pus">حفظ</button><button class="btn" id="put">🔍 فحص الخادم</button></div>
-   <p class="muted" id="pum">${APPCFG.pushUrl?'✅ الإشعارات الحقيقية مفعّلة':'⚪ غير مفعّلة بعد — الإشعار يظهر في جرس التطبيق فقط'}</p>
-   <h3>الإشعارات الحالية</h3>${a.length?a.map((x,i)=>`<div class="kpi" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span style="color:var(--ink)">📢 ${esc(x.text)}</span><button class="btn r" data-n="${i}">✕</button></div>`).join(''):'<p class="muted">لا يوجد</p>'}`;
-  $('ns').onclick=async()=>{ const t=$('nt').value.trim(); if(!t){ toast('اكتب نص الإشعار'); return; } if(!confirm('سيصل الإشعار لكل المستخدمين. إرسال؟')) return;
-    const n=[{id:Date.now().toString(36),text:t.slice(0,160),at:Date.now()},...a].slice(0,10);
-    try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n;
-      if(APPCFG.pushUrl){ fetch(APPCFG.pushUrl.replace(/\/$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'news',id:'app'})}).catch(()=>{}); }
-      toast('📢 أُرسل'); vNews(); }catch(e){ toast('تعذّر الإرسال'); } };
-  $('pus').onclick=async()=>{ const u=$('pu').value.trim(); if(u&&!/^https:\/\/[^\s]+$/.test(u)){ toast('الرابط يجب أن يبدأ بـ https://'); return; }
-    try{ await db.collection('config').doc('app').set({pushUrl:u},{merge:true}); APPCFG.pushUrl=u; toast('حُفظ الرابط ✔'); vNews(); }catch(e){ toast('تعذّر الحفظ'); } };
-  $('put').onclick=async()=>{ const u=$('pu').value.trim(); if(!u) return; $('pum').textContent='جاري الفحص…';
-    try{ const t=await (await fetch(u)).text(); $('pum').textContent=t; }catch(e){ $('pum').textContent='❌ تعذّر الوصول للخادم — تأكد من الرابط'; } };
-  $('view').querySelectorAll('[data-n]').forEach(x=>x.onclick=async()=>{ const n=a.filter((_,i)=>i!==+x.dataset.n); try{ await db.collection('config').doc('app').set({news:n},{merge:true}); APPCFG.news=n; vNews(); }catch(e){ toast('تعذّر الحذف'); } });
-}
-
+<script>
+/* ================= ربط التبويبات بالدوال، والدخول ================= */
+const VN={home:'vHome',claims:'vClaims',shops:'vShops',cities:'vCities',mods:'vMods',transport:'vTransport',couriers:'vCouriers',techs:'vTechs',store:'vStore',plus:'vPlus',multi:'vMulti',ledgers:'vLedgers',cls:'vCls',push:'vPush',subs:'vSubs',events:'vEvents',banners:'vBanners',donors:'vDonors',news:'vNews',app:'vApp'};
+const V={}; TABS.forEach(([k])=>{ const f=window[VN[k]]; V[k]=typeof f==='function'?f:()=>'<p class="muted">🚧 هذا القسم قيد الإضافة</p>'; });
+/* إعدادات صغيرة تُقرأ مرة عند الدخول: config/app (رابط الإشعارات والمسابقة) و config/pay و config/cities */
+async function boot(){ const g=async(id)=>{ try{ const d=await db.collection('config').doc(id).get(); return d.exists?d.data():{}; }catch(e){ console.error(id,e); return {}; } };
+  const [ap,pa,ci]=await Promise.all([g('app'),g('pay'),g('cities')]); APPCFG=ap; PAY=pa; CITIES=Array.isArray(ci.list)?ci.list:[]; go(); }
 $('lgo').onclick=async()=>{ $('lerr').textContent=''; try{ await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value); }catch(e){ $('lerr').textContent='تعذّر الدخول — تأكد من البريد وكلمة المرور'; } };
 $('pw').onkeydown=e=>{ if(e.key==='Enter') $('lgo').click(); };
 $('out').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{
-  const ok=u&&u.uid===ADMIN_UID;
+auth.onAuthStateChanged(u=>{ const ok=u&&u.uid===ADMIN_UID;
   $('loginBox').style.display=ok?'none':''; $('app').style.display=ok?'':'none'; $('out').style.display=u?'':'none';
-  $('who').textContent=u?(u.email||''):'';
-  if(u&&!ok) $('lerr').textContent='هذا الحساب ليس حساب الإدارة';
-  if(ok) loadAll();
-});
+  $('who').textContent=u?(u.email||''):''; if(u&&!ok) $('lerr').textContent='هذا الحساب ليس حساب الإدارة'; if(ok) boot(); });
 </script>
 </body>
 </html>
