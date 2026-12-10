@@ -445,6 +445,68 @@ async function vCouriers(){ const t=ST.couriers||'list', tabsH=subt([['list','�
 </script>
 
 <script>
+/* ================= 💎 كنوز: store + storeOrders ================= */
+let COURIERS=null;
+async function needCouriers(){ if(!COURIERS) COURIERS=(await db.collection('couriers').get()).docs.map(d=>({id:d.id,...d.data()})); return COURIERS; }
+/* إلغاء الطلب وإرجاع الكمية للمخزون — نفس stCancel في التطبيق */
+async function storeCancel(o){ const b=db.batch(); b.update(db.collection('storeOrders').doc(o.id),{status:'cancelled',updatedAt:FV.serverTimestamp()});
+  for(const x of (o.items||[])){ const p=await db.collection('store').doc(x.id).get(); if(p.exists) b.update(p.ref,{qty:FV.increment(+x.qty||0),sold:FV.increment(-(+x.qty||0)),lastOrder:o.id}); }
+  await b.commit(); o.status='cancelled'; ping('storder',o.id); }
+async function vStore(){ const t=ST.store||'orders', tabsH=subt([['orders','📦 الطلبات'],['products','🛍️ المنتجات']],t)+`<p class="muted">إضافة المنتجات وصورها وسعر التكلفة والأرباح من التطبيق (💎 إدارة كنوز).</p>`;
+  if(t==='products'){ const k='store'; return tabsH+await listView(k,()=>db.collection('store'),[['المنتج',p=>`${img(p.thumb)}<b>${esc(p.name)}</b>${p.badge?' <span class="tag">'+(p.badge==='new'?'🆕 جديد':'🔥 الأكثر مبيعاً')+'</span>':''}`],['القسم',p=>ST_CATS[p.cat]||esc(p.cat)],
+    ['السعر',p=>`<b>${iqd(p.price)}</b>${+p.old?`<br><s class="muted">${iqd(p.old)}</s>`:''}`],['المخزون',p=>`${+p.qty>0?+p.qty:'<span class="tag late">نفد</span>'} <span class="muted">• بيع ${+p.sold||0}</span>`],['التقييم',stars],['الظهور',p=>p.on?'<span class="tag paid">ظاهر</span>':'<span class="tag off">مخفي</span>']],
+    {n:40,acts:p=>B('✏️ السعر والكمية','',{a:'stEdit',id:p.id,k})+B(p.on?'🙈 إخفاء':'👁 إظهار',p.on?'':'g',{a:'set',c:'store',id:p.id,k,p:{on:!p.on}}),empty:'لا توجد منتجات'}); }
+  const st=F.so, k='storeOrders|'+st; await needCouriers().catch(()=>{});
+  const next={new:['preparing','✔ قبول وتجهيز'],preparing:['onway','🛵 في الطريق'],onway:['delivered','✅ تم التسليم']};
+  return tabsH+subt([['new','🆕 جديدة'],['preparing','📦 تجهيز'],['onway','🛵 في الطريق'],['delivered','✅ وصلت'],['cancelled','✕ ملغاة']],st,'so')+await listView(k,()=>db.collection('storeOrders').where('status','==',st),[
+    ['الزبون',o=>`<b>${esc(o.name)}</b><br>${tel(o.phone)}<br><span class="muted">${esc(o.addr||'')}${o.note?' — '+esc(o.note):''}</span>`],['المنتجات',o=>(o.items||[]).map(x=>`${esc(x.name)} × ${+x.qty}`).join('<br>')],
+    ['المبلغ',o=>`<b>${iqd(o.total)}</b><br><span class="muted">${iqd(o.subtotal)}${+o.off?' − '+iqd(o.off):''} + توصيل ${iqd(o.ship)}${o.plus?' ⭐':''}</span>`],
+    ['الدفع',o=>`${o.pay==='epay'?'💳 إلكتروني':'💵 عند الاستلام'}<br>${o.paid?'<span class="tag paid">مدفوع</span>':'<span class="tag due">غير مدفوع</span>'}`],
+    ['المندوب',o=>['new','preparing'].includes(o.status)&&COURIERS?`<select data-soc="${esc(o.id)}"><option value="">— اختر —</option>${COURIERS.map(c=>`<option value="${esc(c.id)}" ${c.id===o.courierId?'selected':''}>🛵 ${esc(c.name)}${c.on===false?' (غير متاح)':''}</option>`).join('')}</select>`:esc(((COURIERS||[]).find(c=>c.id===o.courierId)||{}).name||(o.courierId?o.courierId:'—'))],
+    ['الحالة',o=>tag(o.status)],['الوقت',o=>fd(o.createdAt)]],
+    {acts:o=>{ const d={c:'storeOrders',id:o.id,k}, n=next[o.status], A=[];
+      if(['new','preparing'].includes(o.status)) A.push(B('🛵 إسناد','p',{a:'soCourier',id:o.id,k}));
+      if(n) A.push(B(n[1],'g',{...d,a:'set',p:{status:n[0],updatedAt:'$ts'},drop:1,ping:'storder'}));
+      if(!o.paid&&o.status!=='cancelled') A.push(B('💵 تأكيد الدفع','y',{...d,a:'set',p:{paid:true,updatedAt:'$ts'},q:'تأكيد استلام '+iqd(o.total)+'؟',ping:'storder'}));
+      if(['new','preparing','onway'].includes(o.status)) A.push(B('✕ إلغاء','r',{a:'soCancel',id:o.id,k,q:'إلغاء الطلب وإرجاع الكمية للمخزون؟'})); return A.join(''); },empty:'لا توجد طلبات هنا'}); }
+
+/* ================= ⭐ سوق بلس: plusSubs + plusOffers ================= */
+async function vPlus(){ const t=ST.plus||'subs', tabsH=subt([['subs','⭐ المشتركون'],['offers','🎁 عروض بلس']],t)+`<p class="muted">تفعيل الاشتراك يتم بتأكيد الدفعة من <button type="button" class="btn y" data-a="tab" data-v="claims">📥 الدفعات</button>.</p>`;
+  if(t==='offers'){ const k='plusOffers'; return tabsH+await listView(k,()=>db.collection('plusOffers'),[['المحل',x=>nm('shops',x.id)],['العرض',x=>esc(x.text)],['حتى',x=>esc(x.until||'—')],['حُدّث',x=>fd(x.updatedAt)]],
+    {n:50,prep:L=>names('shops',L.map(x=>x.id)),acts:x=>B('🗑','r',{a:'del',c:'plusOffers',id:x.id,k,q:'حذف عرض بلس لهذا المحل؟'}),empty:'لا توجد عروض'}); }
+  const k='plusSubs', now=Date.now();
+  return tabsH+await listView(k,()=>db.collection('plusSubs').orderBy('until','desc'),[['المشترك',x=>`<b>${esc(x.name||'مشترك')}</b>`],['الهاتف',x=>tel(x.phone)],['آخر دفعة',x=>iqd(x.price)],
+    ['ينتهي',x=>{ const u=ms(x.until); return u>now?(u-now<7*864e5?`<span class="tag due">${fd(u)}</span>`:`<span class="tag paid">${fd(u)}</span>`):`<span class="tag off">انتهى ${fd(u)}</span>`; }]],
+    {acts:x=>ms(x.until)>now?B('⏹ إيقاف','r',{a:'set',c:'plusSubs',id:x.id,k,p:{until:{$at:Date.now()},updatedAt:'$ts'},q:'إيقاف اشتراك بلس لـ «'+(x.name||'مشترك')+'» الآن؟'}):'',empty:'لا مشتركين بعد'}); }
+
+/* ================= 🧺 الطلبات المجمّعة: multiorders ================= */
+async function vMulti(){ const k='multiorders';
+  return `<h3>🧺 الطلبات المجمّعة (سلة من عدة محلات)</h3>`+await listView(k,byDesc('multiorders'),[['الزبون',m=>`<b>${esc(m.name)}</b><br>${tel(m.phone)}${m.note?'<br><span class="muted">'+esc(m.note)+'</span>':''}`],
+    ['المحلات',m=>(m.parts||[]).map(p=>`${nm('shops',p.shopId)} — ${iqd(p.total)}${(m.picked||{})[p.oid]?' ✅':''}`).join('<br>')],['المبلغ',m=>`<b>${iqd(m.total)}</b><br><span class="muted">رسوم ${iqd(m.serviceFee)}${m.plus?' ⭐':''}</span>`],
+    ['المندوب',m=>m.courierId?nm('couriers',m.courierId):'<span class="muted">لم يُسند</span>'],['الحالة',m=>tag(m.status)],['الوقت',m=>fd(m.createdAt)]],
+    {prep:async L=>{ await Promise.all([names('shops',L.flatMap(m=>(m.parts||[]).map(p=>p.shopId))),names('couriers',L.map(m=>m.courierId))]); },empty:'لا توجد طلبات مجمّعة'}); }
+
+/* ================= 🧾 الدفاتر الأسبوعية ================= */
+const LG={shop:{col:'shopLedger',who:'shopId',nc:'shops',kind:'sfee',pre:'s_',t:'🏪 المحلات (رسوم الحجوزات)',map:'items'},driver:{col:'driverLedger',who:'uid',nc:'drivers',kind:'dfee',pre:'d_',t:'🚐 السائقون',map:'items'},
+  courier:{col:'courierLedger',who:'courierId',nc:'couriers',kind:'cfee',pre:'f_',t:'🛵 المندوبون',map:'orders'},tech:{col:'techLedger',who:'uid',nc:'techs',kind:'tfee',pre:'t_',t:'🔧 الفنيون',map:'items'}};
+const lgDue=l=>Math.max(0,(+l.amount||0)-(+l.paid||0));
+/* «تم الاستلام»: paid = amount + سجل دخل نقدي في payclaims — نفس ما يفعله التطبيق */
+async function ledPaid(ids,lk){ const c=LG[lk], L=PG['led|'+lk].items.filter(l=>ids.includes(l.id)&&lgDue(l)>0), sum=L.reduce((t,l)=>t+lgDue(l),0);
+  for(const l of L){ const amt=lgDue(l), who=l[c.who]; await upd(c.col,l.id,{paid:+l.amount||0,paidAt:'$ts'});
+    await addAdminClaim({key:c.pre+who+'_'+l.week,kind:c.kind,ref:who,ym:l.week,amount:amt,method:'cash',txn:'تسجيل يدوي',owner:'',name:NM[c.nc+'/'+who]||''}); l.paid=+l.amount||0; }
+  toast('✔ سُجّل استلام '+iqd(sum)); }
+async function vLedgers(){ const lk=ST.ledgers||'shop', c=LG[lk], key='led|'+lk;
+  const s=await loadAll(key,()=>db.collection(c.col).where('weekEnd','>=',TS.fromMillis(Date.now()-120*864e5))); await names(c.nc,s.items.map(l=>l[c.who]));
+  const G={}; s.items.forEach(l=>{ (G[l[c.who]]=G[l[c.who]]||[]).push(l); });
+  const rows=Object.entries(G).map(([who,L])=>({who,L:L.sort((a,b)=>String(b.week).localeCompare(String(a.week))),due:L.reduce((t,l)=>t+lgDue(l),0),tot:L.reduce((t,l)=>t+(+l.amount||0),0)})).sort((a,b)=>b.due-a.due);
+  const all=rows.reduce((t,r)=>t+r.due,0);
+  return subt(Object.entries(LG).map(([k,x])=>[k,x.t]),lk)+`<div class="kpis"><div class="kpi ${all?'warn':'ok'}"><b>${iqd(all)}</b><span>مجموع المستحق غير المستلم</span></div><div class="kpi"><b>${rows.length}</b><span>أصحاب دفاتر (آخر 120 يوماً)</span></div></div>`+
+    tbl(['الاسم','المستحق','الأسابيع','المجموع الكلي','إجراءات'],rows.map(r=>[`<b>${nm(c.nc,r.who)}</b>`,r.due?`<b style="color:#B91C1C">${iqd(r.due)}</b>`:'<span class="tag paid">مسدَّد</span>',
+      r.L.map(l=>`<div class="wk"><span dir="ltr">${esc(l.week)}</span> • ${+l.count||0} • ${iqd(l.amount)} ${lgDue(l)?`<span class="tag due">باقي ${iqd(lgDue(l))}</span> `+B('✔','g',{a:'ledPaid',lk,ids:[l.id],q:'تسجيل استلام '+iqd(lgDue(l))+' نقداً عن أسبوع '+l.week+'؟'}):'<span class="tag paid">✔</span>'}</div>`).join(''),
+      iqd(r.tot),r.due?B('💵 تم الاستلام ('+iqd(r.due)+')','g',{a:'ledPaid',lk,ids:r.L.filter(l=>lgDue(l)>0).map(l=>l.id),q:'تسجيل استلام '+iqd(r.due)+' نقداً من «'+(NM[c.nc+'/'+r.who]||'')+'» (كل الأسابيع)؟'}):'']),'لا توجد دفاتر في آخر 120 يوماً'); }
+</script>
+
+<script>
 /* ================= ربط التبويبات بالدوال، والدخول ================= */
 const VN={home:'vHome',claims:'vClaims',shops:'vShops',cities:'vCities',mods:'vMods',transport:'vTransport',couriers:'vCouriers',techs:'vTechs',store:'vStore',plus:'vPlus',multi:'vMulti',ledgers:'vLedgers',cls:'vCls',push:'vPush',subs:'vSubs',events:'vEvents',banners:'vBanners',donors:'vDonors',news:'vNews',app:'vApp'};
 const V={}; TABS.forEach(([k])=>{ const f=window[VN[k]]; V[k]=typeof f==='function'?f:()=>'<p class="muted">🚧 هذا القسم قيد الإضافة</p>'; });
