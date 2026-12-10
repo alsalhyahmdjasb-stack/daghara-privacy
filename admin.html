@@ -363,6 +363,45 @@ async function vSubs(){ await needSubs(); const ym=ymOf(new Date()), o={late:0,d
 </script>
 
 <script>
+/* ================= 🏙️ المدن: config/cities {list:[{id,n,sub,c,z,b,on}]} + cityCfg/{id} {services,emerg,duty} ================= */
+async function saveCities(){ await db.collection('config').doc('cities').set({list:JSON.parse(JSON.stringify(CITIES.map(c=>({id:c.id,n:c.n,sub:c.sub||'',c:c.c,z:c.z,b:c.b,on:c.on}))))}); }
+async function vCities(){ const d=await db.collection('config').doc('cities').get(); CITIES=d.exists&&Array.isArray(d.data().list)?d.data().list:[];
+  const counts=await Promise.all(CITIES.map(c=>cnt('shops',[['status','==','approved'],['cityId','==',c.id]]).catch(()=>'—')));
+  const html=`<h3>🏙️ المدن (${CITIES.length})</h3><p class="muted">المدينة غير المفعّلة لا تظهر للزبائن. «بيانات المدينة» = الدوائر والطوارئ والخفارة (cityCfg).</p>
+   ${tbl(['المدينة','المعرّف','المركز','المحلات المنشورة','الحالة','إجراءات'],CITIES.map((c,i)=>[`<b>${esc(c.n)}</b><br><span class="muted">${esc(c.sub||'')}</span>`,`<span dir="ltr">${esc(c.id)}</span>`,
+     Array.isArray(c.c)?`<span dir="ltr">${esc(c.c.join(', '))}</span>`:'<span class="tag late">غير محدد</span>',c.id==='daghara'?`${counts[i]} <span class="muted">(+ القديمة بلا مدينة)</span>`:counts[i],c.on?'<span class="tag paid">مفعّلة</span>':'<span class="tag off">غير مفعّلة</span>',
+     B(c.on?'⏸ إيقاف':'▶ تفعيل',c.on?'r':'g',{a:'cityToggle',id:c.id,...(c.on?{q:'إيقاف «'+c.n+'»؟ لن تظهر للزبائن.'}:{})})+B('✏️ الاسم','',{a:'cityRen',id:c.id})+B('⚙️ بيانات المدينة','p',{a:'cityCfg',id:c.id})]))}
+   <h3 style="margin-top:16px">➕ مدينة جديدة</h3><div class="tools"><input id="cnN" maxlength="30" placeholder="اسم المدينة"><input id="cnLa" type="number" step="any" dir="ltr" placeholder="lat المركز" style="width:130px"><input id="cnLn" type="number" step="any" dir="ltr" placeholder="lng المركز" style="width:130px"><button type="button" class="btn p" id="cnOk">إضافة (غير مفعّلة)</button></div>
+   <p class="muted">تُضاف غير مفعّلة. الأفضل ضبط المركز والحدود بدقة من التطبيق (🏙️ المدن) قبل التفعيل.</p>`;
+  return [html,()=>{ $('cnOk').onclick=async()=>{ const n=$('cnN').value.trim(), la=+$('cnLa').value, ln=+$('cnLn').value; if(n.length<2) return toast('اكتب الاسم');
+    if(!(la>31&&la<32.7&&ln>44.2&&ln<46.2)) return toast('اكتب مركزاً صحيحاً داخل المحافظة');
+    const c={id:'c'+xId(7,'abcdefghijklmnopqrstuvwxyz0123456789'),n:n.slice(0,30),sub:'',on:false,c:[+la.toFixed(5),+ln.toFixed(5)],z:14,b:{s:+(la-.03).toFixed(4),n:+(la+.03).toFixed(4),w:+(ln-.04).toFixed(4),e:+(ln+.04).toFixed(4)}};
+    $('cnOk').disabled=true; CITIES.push(c); try{ await saveCities(); toast('أُضيفت — فعّلها عندما تجهز'); go(); }catch(e){ CITIES.pop(); toast('تعذّر الحفظ'); $('cnOk').disabled=false; } }; }]; }
+async function cityCfgEdit(id){ const d=await db.collection('cityCfg').doc(id).get(), x=d.exists?d.data():{services:[],emerg:[],duty:{}};
+  modal('⚙️ بيانات «'+esc(cityN(id))+'»',`<div class="fm"><p class="muted">services (الدوائر) و emerg (الطوارئ) قائمتان، و duty (الخفارة) كائن. عدّل بحذر — الصيغة JSON.</p>
+   <textarea id="ccJ" rows="16" dir="ltr" style="font-family:monospace;font-size:13px">${esc(JSON.stringify(x,null,2))}</textarea><div class="err" id="ccE"></div>
+   <button type="button" class="btn p" id="ccS" style="width:100%;padding:11px">💾 حفظ</button></div>`);
+  $('ccS').onclick=async()=>{ let v; try{ v=JSON.parse($('ccJ').value); }catch(e){ return $('ccE').textContent='صيغة JSON غير صحيحة: '+e.message; }
+    if(!v||typeof v!=='object'||Array.isArray(v)) return $('ccE').textContent='يجب أن يكون كائناً { }';
+    if(('services' in v&&!Array.isArray(v.services))||('emerg' in v&&!Array.isArray(v.emerg))) return $('ccE').textContent='services و emerg يجب أن تكونا قائمتين [ ]';
+    if(!confirm('حفظ بيانات المدينة؟ تستبدل الحالية.')) return; $('ccS').disabled=true;
+    try{ await db.collection('cityCfg').doc(id).set(v); closeM(); toast('✔ حُفظت'); }catch(e){ console.error(e); $('ccE').textContent='تعذّر الحفظ: '+(e.code||''); $('ccS').disabled=false; } }; }
+
+/* ================= 👮 المشرفون: modKeys/{id} {name,cityId,key,on,createdAt} + modAuth/{uid} {modId,key} ================= */
+async function vMods(){ const t=ST.mods||'keys';
+  if(t==='auth'){ const k='modAuth'; return subt([['keys','🔑 الرموز'],['auth','📱 الأجهزة المسجّلة']],t)+`<p class="muted">كل جهاز دخل برمز مشرف. الحذف يُخرج هذا الجهاز من الإشراف.</p>`+
+    await listView(k,()=>db.collection('modAuth'),[['الجهاز (uid)',a=>`<span dir="ltr" class="muted">${esc(a.id)}</span>`],['رقم المشرف',a=>`<b dir="ltr">${esc(a.modId)}</b>`],['الرمز',a=>`<span dir="ltr">${esc(String(a.key||'').slice(0,3))}•••••</span>`]],
+      {n:50,acts:a=>B('🚪 إخراج','r',{a:'del',c:'modAuth',id:a.id,k,q:'إخراج هذا الجهاز من الإشراف؟'})}); }
+  const k='modKeys', body=await listView(k,()=>db.collection('modKeys'),[['المشرف',m=>`<b>${esc(m.name)}</b>`],['المدينة',m=>esc(cityN(m.cityId))],['الرمز',m=>`<b dir="ltr">${esc(m.id)}-${esc(m.key)}</b>`],['الحالة',m=>m.on?'<span class="tag paid">مفعّل</span>':'<span class="tag off">موقوف</span>'],['أُنشئ',m=>fd(m.createdAt)]],
+    {n:50,acts:m=>B('📤 إرسال الرمز','',{a:'modShare',id:m.id,k})+B(m.on?'⏸ إيقاف':'▶ تفعيل',m.on?'r':'g',{a:'set',c:'modKeys',id:m.id,k,p:{on:!m.on},...(m.on?{q:'إيقاف المشرف «'+m.name+'»؟ يفقد صلاحياته فوراً.'}:{})})+B('🗑','r',{a:'del',c:'modKeys',id:m.id,k,q:'حذف رمز المشرف «'+m.name+'» نهائياً؟'}),empty:'لا يوجد مشرفون بعد'});
+  const html=subt([['keys','🔑 الرموز'],['auth','📱 الأجهزة المسجّلة']],t)+`<h3>👮 مشرفو المدن</h3><p class="muted">المشرف يراجع محلات وإعلانات وفعاليات وفنيي وسائقي مدينته فقط، ولا يرى المال ولا الطلبات.</p>`+body+
+   `<h3 style="margin-top:16px">➕ مشرف جديد</h3><div class="tools"><input id="mkN" maxlength="40" placeholder="اسم المشرف"><select id="mkC">${cityOpts('daghara')}</select><button type="button" class="btn p" id="mkOk">إنشاء رمز</button></div>`;
+  return [html,()=>{ $('mkOk').onclick=async()=>{ const name=$('mkN').value.trim().slice(0,40); if(name.length<2) return toast('اكتب اسم المشرف'); $('mkOk').disabled=true;
+    try{ const id=xId(6); await db.collection('modKeys').doc(id).set({name,cityId:$('mkC').value,key:xId(8),on:true,createdAt:FV.serverTimestamp()}); delete PG.modKeys; toast('✔ أُنشئ الرمز — أرسله للمشرف'); go(); }
+    catch(e){ console.error(e); toast('تعذّر الحفظ'); $('mkOk').disabled=false; } }; }]; }
+</script>
+
+<script>
 /* ================= ربط التبويبات بالدوال، والدخول ================= */
 const VN={home:'vHome',claims:'vClaims',shops:'vShops',cities:'vCities',mods:'vMods',transport:'vTransport',couriers:'vCouriers',techs:'vTechs',store:'vStore',plus:'vPlus',multi:'vMulti',ledgers:'vLedgers',cls:'vCls',push:'vPush',subs:'vSubs',events:'vEvents',banners:'vBanners',donors:'vDonors',news:'vNews',app:'vApp'};
 const V={}; TABS.forEach(([k])=>{ const f=window[VN[k]]; V[k]=typeof f==='function'?f:()=>'<p class="muted">🚧 هذا القسم قيد الإضافة</p>'; });
