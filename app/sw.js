@@ -1,7 +1,7 @@
 /* ⚡ كاش نسخة الويب — يملأ build-pwa.ps1 الإصدار وقائمة الملفات تلقائياً (لا تعدّل النسخة المنشورة يدوياً).
    ملفات التطبيق: من الكاش فوراً. كل ما عداها (Firestore، الخرائط، الطقس…) يمر للشبكة كالمعتاد.
    النسخة الجديدة تُحمَّل بهدوء وتنتظر: لا تُفعَّل إلا بضغطة المستخدم أو بعد إغلاق التطبيق، حتى لا تختلط ملفات نسختين. */
-const CACHE = 'soqna-pwa-v2-4.4.0-290d61f891';   // v2: أيقونات «سوقنا» غير الشفافة — ارفع الرقم لإجبار تحديث الكاش
+const CACHE = 'soqna-pwa-v2-4.4.1-243f4df560';   // v2: أيقونات «سوقنا» غير الشفافة — ارفع الرقم لإجبار تحديث الكاش
 const FILES = ['brand/soqna-logo.png', 'fonts/cairo.css', 'fonts/cairo-arabic.woff2', 'fonts/cairo-latin.woff2', 'icons/soqna-apple-touch-180-v2.png', 'icons/soqna-favicon-32-v2.png', 'icons/soqna-favicon-48-v2.png', 'icons/soqna-icon-192-v2.png', 'icons/soqna-icon-512-v2.png', 'icons/soqna-maskable-512-v2.png', 'img/kunooz.png', 'img/owner-as.png', 'index.html', 'js/cities.js', 'js/errand.js', 'js/fastpins.js', 'js/qr.js', 'js/store.js', 'js/svc.js', 'js/techs.js', 'js/transport.js', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js', 'lib/leaflet.css', 'lib/leaflet.js', 'manifest.webmanifest', 'pwa.js'];
 
 self.addEventListener('install', (e) => {
