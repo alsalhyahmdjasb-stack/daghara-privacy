@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>لوحة الإدارة — سوق الدغارة بإيدك</title>
+<title>لوحة الإدارة — سوقنا بإيدك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +83,7 @@ h3{color:var(--plum);margin:6px 0 8px}
 </style>
 </head>
 <body>
-<header><h1>👑 لوحة إدارة سوق الدغارة بإيدك</h1><span class="sp"></span><small id="who"></small><button id="out" style="display:none">خروج</button></header>
+<header><h1>👑 لوحة إدارة سوقنا بإيدك</h1><span class="sp"></span><small id="who"></small><button id="out" style="display:none">خروج</button></header>
 
 <div id="loginBox" class="login">
   <h2>🔐 دخول الإدارة</h2>
@@ -226,7 +226,7 @@ const H={
   cityToggle:async d=>{ const c=CITIES.find(x=>x.id===d.id); c.on=!c.on; await saveCities(); toast(c.on?'✔ فُعّلت':'⏸ أُوقفت'); go(); },
   cityRen:async d=>{ const c=CITIES.find(x=>x.id===d.id); const n=prompt('اسم المدينة:',c.n); if(n===null) return; const s=prompt('السطر الثاني (اختياري):',c.sub||''); if(s===null) return;
     if(n.trim().length<2) return toast('الاسم قصير'); c.n=n.trim().slice(0,30); c.sub=s.trim().slice(0,40); await saveCities(); toast('حُفظ'); go(); },
-  modShare:async d=>{ const m=itemOf(d), t=`أهلاً ${m.name} 🌿\nصرت مشرف «${cityN(m.cityId)}» في تطبيق سوق الدغارة بإيدك.\n1) افتح التطبيق ← ⚙️ الإعدادات ← 🏙️ دخول مشرف مدينة\n2) اكتب الرمز: ${m.id}-${m.key}\n⚠️ لا تشارك الرمز مع أحد.`;
+  modShare:async d=>{ const m=itemOf(d), t=`أهلاً ${m.name} 🌿\nصرت مشرف «${cityN(m.cityId)}» في تطبيق سوقنا بإيدك.\n1) افتح التطبيق ← ⚙️ الإعدادات ← 🏙️ دخول مشرف مدينة\n2) اكتب الرمز: ${m.id}-${m.key}\n⚠️ لا تشارك الرمز مع أحد.`;
     try{ if(navigator.share) await navigator.share({text:t}); else { await navigator.clipboard.writeText(t); toast('📋 نُسخت رسالة الرمز'); } }catch(e){ prompt('انسخ الرسالة:',t); } },
   stEdit:async d=>{ const p=itemOf(d); const pr=prompt('السعر (دينار):',p.price); if(pr===null) return; const q=prompt('الكمية المتوفرة:',p.qty); if(q===null) return;
     const price=Math.round(+pr||0), qty=Math.max(0,Math.round(+q||0)); if(price<=0) return toast('السعر غير صحيح'); await upd('store',p.id,{price,qty}); p.price=price; p.qty=qty; toast('حُفظ'); go(); },
@@ -352,7 +352,7 @@ async function vSubs(){ await needSubs(); const ym=ymOf(new Date()), o={late:0,d
     <p class="muted">الدفع من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)} من كل شهر</p></div></div>
     <h3 style="margin-top:18px">💳 كل المشتركين — ${ymLabel(ym)}</h3>
     ${tbl(['المشترك','صاحب الاشتراك','المبلغ','الحالة','واتساب','إجراءات'],rows.map(([k,it])=>{ const s=subStatus(it,ym), wa=String(it.phone||'').replace(/[^\d]/g,'').replace(/^0/,'964');
-      const msg=encodeURIComponent(`السلام عليكم 🌷\nتذكير بالاشتراك الشهري في تطبيق سوق الدغارة بإيدك عن شهر ${AR_MONTHS[new Date().getMonth()]}: ${iqd(it.fee)}\nالتسديد من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)}، من داخل التطبيق ← 💳 اشتراكي. شكراً لثقتكم 💚`);
+      const msg=encodeURIComponent(`السلام عليكم 🌷\nتذكير بالاشتراك الشهري في تطبيق سوقنا بإيدك عن شهر ${AR_MONTHS[new Date().getMonth()]}: ${iqd(it.fee)}\nالتسديد من يوم ${SUBS.dueDay} إلى يوم ${(+SUBS.dueDay)+(+SUBS.grace)}، من داخل التطبيق ← 💳 اشتراكي. شكراً لثقتكم 💚`);
       return [`<b>${esc(subName(k,it))}</b>${it.plan==='gold'?' 👑':''}`,esc(it.owner||''),iqd(it.fee),`<span class="tag ${s.k}">${s.t}</span>`,wa?`<a class="btn" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">💬 تذكير</a>`:'',
         `${s.k!=='paid'&&s.k!=='none'?`<button type="button" class="btn g" data-sp="${esc(k)}">💵 سُدِّد يدوياً</button>`:''}<button type="button" class="btn" data-sf="${esc(k)}">✏️ المبلغ</button><button type="button" class="btn" data-so="${esc(k)}">${it.active===false?'▶ تفعيل':'⏸ إيقاف'}</button>`]; }),'لا مشتركين')}`;
   return [html,()=>{ const V2=$('view'), q=(s,f)=>V2.querySelectorAll(s).forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await f(b); }catch(e){ console.error(e); toast('تعذّر الحفظ'); } b.disabled=false; });
@@ -565,7 +565,7 @@ async function vNews(){ await reloadApp(); const a=Array.isArray(APPCFG.news)?AP
 
 /* ================= ⚙️ التطبيق: config/app — التواريخ تُحفظ Timestamp حقيقية (مثل openAppAdmin) ================= */
 async function vApp(){ await reloadApp(); const c=APPCFG;
-  const html=`<h3>⚙️ التطبيق والتحديثات</h3><div class="fm" style="max-width:620px"><label>🏷️ اسم التطبيق المعروض</label><input id="aaName" maxlength="40" value="${esc(c.appName||'')}" placeholder="سوق الدغارة بإيدك">
+  const html=`<h3>⚙️ التطبيق والتحديثات</h3><div class="fm" style="max-width:620px"><label>🏷️ اسم التطبيق المعروض</label><input id="aaName" maxlength="40" value="${esc(c.appName||'')}" placeholder="سوقنا بإيدك">
     <h3 style="margin-top:16px">🎉 آخر إصدار للتحميل</h3><div class="two"><div><label>versionCode (رقم)</label><input id="aaC" type="number" min="0" dir="ltr" value="${+c.latestVersionCode||''}" placeholder="38"></div><div><label>الإصدار versionName</label><input id="aaN" maxlength="20" dir="ltr" value="${esc(c.latestVersionName||'')}" placeholder="4.3.1"></div></div>
     <label>🔗 رابط ملف APK</label><input id="aaU" maxlength="400" dir="ltr" value="${esc(c.apkUrl||'')}" placeholder="https://…/souq-daghara.apk">
     <label>📝 ما الجديد (سطر لكل ميزة)</label><textarea id="aaT" rows="5" maxlength="800">${esc(c.updateNotes||'')}</textarea>

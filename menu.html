@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المنيو — سوق الدغارة بإيدك</title>
+<title>المنيو — سوقنا بإيدك</title>
 <meta name="theme-color" content="#14020F">
 <style>
 :root{--gold:linear-gradient(135deg,#FBF0C0,#E6C35C 45%,#C9A13A);--plum:#3B0730}
@@ -33,7 +33,7 @@ footer{text-align:center;color:#9C7A1C;font-size:12px;font-weight:800;padding:10
 </head>
 <body>
 <header>
-  <div class="app">👑 سوق الدغارة بإيدك</div>
+  <div class="app">👑 سوقنا بإيدك</div>
   <h1 id="nm">…</h1>
   <p id="info"></p>
   <div class="btns" id="btns"></div>
@@ -44,7 +44,7 @@ footer{text-align:center;color:#9C7A1C;font-size:12px;font-weight:800;padding:10
   <div id="list"><div class="msg">جاري تحميل المنيو…</div></div>
   <a class="get" href="download.html">📲 حمّل التطبيق — اطلب وتوصيلك لباب البيت</a>
 </main>
-<footer>سوق الدغارة بإيدك — الدليل التجاري لمدينة الدغارة</footer>
+<footer>سوقنا بإيدك — الدليل التجاري لمدينة الدغارة</footer>
 <script>
 var KEY='AIzaSyBhpr3cwKTUAIgCv3gBS_uA6ubcPMCx15I', BASE='https://firestore.googleapis.com/v1/projects/daghara-guide/databases/(default)/documents';
 var sid=new URLSearchParams(location.search).get('s')||'';
@@ -62,10 +62,10 @@ function draw(){
 }
 /* طلب بدون مفتاح أولاً، ثم بالمفتاح إذا رُفض */
 function get(url,opt){ return fetch(url,opt).then(function(r){ if(r.ok) return r; return fetch(url+(url.indexOf('?')<0?'?':'&')+'key='+KEY,opt).then(function(r2){ if(!r2.ok) throw 0; return r2; }); }); }
-function fail(m){ document.getElementById('nm').textContent='سوق الدغارة بإيدك'; document.getElementById('list').innerHTML='<div class="msg">'+m+'</div>'; }
+function fail(m){ document.getElementById('nm').textContent='سوقنا بإيدك'; document.getElementById('list').innerHTML='<div class="msg">'+m+'</div>'; }
 if(!sid) fail('رابط المنيو غير صحيح');
 else get(BASE+'/shops/'+encodeURIComponent(sid)).then(function(r){ return r.json(); }).then(function(d){
-  var s=obj(d.fields); document.title='منيو '+s.name+' — سوق الدغارة بإيدك';
+  var s=obj(d.fields); document.title='منيو '+s.name+' — سوقنا بإيدك';
   document.getElementById('nm').textContent=s.name;
   document.getElementById('info').innerHTML=(s.addr?'📍 '+esc(s.addr)+' — الدغارة':'')+(s.hours?'<br>🕘 '+esc(s.hours):'');
   var ph=String(s.phone||''), wa=ph.replace(/[^\d]/g,'').replace(/^0/,'964'), b='';
