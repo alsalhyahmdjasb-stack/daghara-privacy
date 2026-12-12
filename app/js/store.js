@@ -100,7 +100,7 @@ async function openStoreProduct(id){
   $('cityBody').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ n=Math.max(1,Math.min(max,n+ +b.dataset.n)); $('kzN').textContent=n; });
   if($('kzAdd')) $('kzAdd').onclick=()=>{ if(stAdd(p,n)){ toast('أُضيف للسلة ✔'); openStoreCart(); } };
   $('kzBack').onclick=openStore; $('kzShare').onclick=()=>shareTxt(`💎 ${p.name} — ${iqd(stPrice(p))}\nمن متجر «كنوز» داخل تطبيق ${APP.name}${APP.downloadUrl?'\n'+APP.downloadUrl:''}`);
-  DB.xGet('storeImg',id).then(d=>{ const a=((d&&d.imgs)||[]).filter(x=>/^data:image\//.test(x)); if(!a.length||!svcOn(T)||!$('kzGal')) return; $('kzGal').innerHTML=a.map(x=>`<img src="${esc(x)}" alt="">`).join('');
+  DB.xGet('storeImg',id).then(d=>{ const a=((d&&d.imgs)||[]).filter(x=>/^data:image\//.test(x)); if(!a.length||!svcOn(T)||!$('kzGal')) return; $('kzGal').innerHTML=a.map(x=>`<img loading="lazy" decoding="async" src="${esc(x)}" alt="">`).join('');
     if(a.length>1){ const g=$('kzGal'), t=()=>{ $('kzGn').textContent=`${Math.min(a.length,Math.round(Math.abs(g.scrollLeft)/g.clientWidth)+1)} / ${a.length}`; }; g.onscroll=t; t(); } });
   let R=[]; try{ R=await DB.xList('storeReviews',[['pid','==',id]]); }catch(e){ console.error(e); } if(!svcOn(T)||!$('kzRev')) return;
   $('kzRev').innerHTML=R.sort((a,b)=>b.createdAt-a.createdAt).slice(0,40).map(r=>`<div class="rv"><div class="h">${esc(r.name||'مشترٍ')}<span>${starsTxt(r.stars)}</span></div>${esc(r.text||'')}${isAdmin?`<div><button type="button" data-rx="${esc(r.id)}">حذف</button></div>`:''}</div>`).join('')||'<div class="empty">لا توجد تقييمات بعد — يُقيَّم المنتج بعد استلامه فقط</div>';

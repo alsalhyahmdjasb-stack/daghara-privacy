@@ -28,6 +28,59 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
+  /* ===== ⚡ صور جاهزة (sprites) =====
+     الدبوس (حلقة + ظل + دائرة + أيقونة + شارة) واسم المحل يُرسمان مرة واحدة على canvas صغير ثم يُنسخان كصورة.
+     الظلال والنصوص أبطأ ما في الرسم، وكانت تُعاد لكل دبوس مع كل سحب وتقريب. الشكل مطابق تماماً (نفس الكود ونفس دقة الشاشة). */
+  var SC = L.Browser.retina ? 2 : 1, pinSpr = new Map(), lblSpr = new Map();
+  function sprite(store, max, key, w, h, draw) {
+    var c = store.get(key);
+    if (!c) {
+      if (store.size >= max) store.clear();
+      c = document.createElement('canvas'); c.width = w * SC; c.height = h * SC; c._w = w; c._h = h;
+      var x = c.getContext('2d', { willReadFrequently: true }); x.scale(SC, SC); draw(x);
+      store.set(key, c);
+    }
+    return c;
+  }
+  var noTf = { _drawing: true, _fillStroke: L.Canvas.prototype._fillStroke }, notEmpty = function () { return false; };
+  function pinSprite(d, r, opt) {
+    var H = d.glow ? 38 : 30;
+    return sprite(pinSpr, 160, [r, opt.fillColor, opt.color, d.emoji, d.badge, d.ring, d.glow, d.pend].join('|'), H * 2, H * 2, function (ctx) {
+      /* حلقة خارجية: قصة/بث، أو حلقة ذهبية أعرض مع لمعة للمحل المميز (d.glow) */
+      if (d.ring && !d.pend) {
+        ctx.beginPath(); ctx.arc(H, H, r + (d.glow ? 4.5 : 3.5), 0, PI2);
+        ctx.lineWidth = d.glow ? 4.5 : 3; ctx.strokeStyle = d.ring;
+        if (d.glow) { ctx.shadowColor = 'rgba(243,222,138,.95)'; ctx.shadowBlur = 10; }
+        ctx.stroke(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+      }
+      /* ظل خفيف ثم الدائرة الملوّنة */
+      ctx.beginPath(); ctx.arc(H, H + 1.5, r + 1, 0, PI2); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();
+      noTf._ctx = ctx;
+      L.Canvas.prototype._updateCircle.call(noTf, { _point: { x: H, y: H }, _radius: r, options: opt, _empty: notEmpty });
+      ctx.setLineDash([]);
+      /* أيقونة القسم */
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.globalAlpha = d.pend ? 0.75 : 1;
+      ctx.font = Math.round(r * 1.12) + 'px sans-serif';
+      ctx.fillText(d.emoji || '📍', H, H + 1);
+      ctx.globalAlpha = 1;
+      if (d.badge) { ctx.font = '12px sans-serif'; ctx.fillText(d.badge, H + r * 0.85, H - r * 0.85); }
+    });
+  }
+  /* اسم المحل بجانب الدبوس مع إطار (halo) ليُقرأ فوق القمر الصناعي */
+  function labelSprite(d) {
+    var dark = FastPins.lightBase;
+    return sprite(lblSpr, 240, (dark ? 1 : 0) + (d.pend ? 'p' : '') + '|' + d.label, textW(LABEL_FONT, d.label) + 20, 36, function (ctx) {
+      ctx.font = LABEL_FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (!dark) { ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; }   /* ظل داكن واضح فوق القمر الصناعي */
+      ctx.lineWidth = dark ? 3.5 : 4.5; ctx.strokeStyle = dark ? 'rgba(255,255,255,.95)' : 'rgba(5,20,18,.92)';
+      ctx.strokeText(d.label, 10, 18);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent';
+      ctx.fillStyle = dark ? '#111827' : (d.pend ? '#E5E7EB' : '#fff');
+      ctx.fillText(d.label, 10, 18);
+    });
+  }
+
   /* ===== دبوس محل واحد على canvas =====
      d = {fill, emoji, label, badge, tag, tagBg, ring, pend, sel}
      showLabel / showTag يقررها المتحكم حسب الشاشة والتراكب */
@@ -67,25 +120,8 @@
       var rd = this._renderer, ctx = rd._ctx, d = this._d || {}, p = this._point, r = this._radius;
       if (!rd._drawing || this._empty()) return;
       ctx.save();
-      /* حلقة خارجية: قصة/بث، أو حلقة ذهبية أعرض مع لمعة للمحل المميز (d.glow) */
-      if (d.ring && !d.pend) {
-        ctx.beginPath(); ctx.arc(p.x, p.y, r + (d.glow ? 4.5 : 3.5), 0, PI2);
-        ctx.lineWidth = d.glow ? 4.5 : 3; ctx.strokeStyle = d.ring;
-        if (d.glow) { ctx.shadowColor = 'rgba(243,222,138,.95)'; ctx.shadowBlur = 10; }
-        ctx.stroke(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-      }
-      /* ظل خفيف ثم الدائرة الملوّنة */
-      ctx.beginPath(); ctx.arc(p.x, p.y + 1.5, r + 1, 0, PI2); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();
-      if (d.pend) ctx.setLineDash([4, 3]);
-      rd._updateCircle(this);
-      ctx.setLineDash([]);
-      /* أيقونة القسم */
+      var sp = pinSprite(d, r, this.options); ctx.drawImage(sp, p.x - sp._w / 2, p.y - sp._h / 2, sp._w, sp._h);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.globalAlpha = d.pend ? 0.75 : 1;
-      ctx.font = Math.round(r * 1.12) + 'px sans-serif';
-      ctx.fillText(d.emoji || '📍', p.x, p.y + 1);
-      ctx.globalAlpha = 1;
-      if (d.badge) { ctx.font = '12px sans-serif'; ctx.fillText(d.badge, p.x + r * 0.85, p.y - r * 0.85); }
       /* شارة فوق الدبوس: عرض / مباشر / خفارة */
       if (this._tag && d.tag) {
         var tw = this.tagW(), th = 18, tx = p.x - tw / 2, ty = p.y - r - 8 - th;
@@ -93,18 +129,7 @@
         ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = TAG_FONT; ctx.fillText(d.tag, p.x, ty + th / 2 + 1);
       }
-      /* اسم المحل بجانب الدبوس مع إطار (halo) ليُقرأ فوق القمر الصناعي */
-      if (this._lbl && d.label) {
-        var x = p.x + r + 5, y = p.y;
-        ctx.font = LABEL_FONT; ctx.textAlign = 'left'; ctx.direction = 'rtl'; ctx.lineJoin = 'round';
-        var dark = FastPins.lightBase;
-        if (!dark) { ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; }   /* ظل داكن واضح فوق القمر الصناعي */
-        ctx.lineWidth = dark ? 3.5 : 4.5; ctx.strokeStyle = dark ? 'rgba(255,255,255,.95)' : 'rgba(5,20,18,.92)';
-        ctx.strokeText(d.label, x, y);
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent';
-        ctx.fillStyle = dark ? '#111827' : (d.pend ? '#E5E7EB' : '#fff');
-        ctx.fillText(d.label, x, y);
-      }
+      if (this._lbl && d.label) { var ls = labelSprite(d); ctx.drawImage(ls, p.x + r - 5, p.y - 18, ls._w, ls._h); }
       ctx.restore();
     }
   });
@@ -133,6 +158,7 @@
     var renderer = L.canvas({ padding: 0.25, tolerance: 7 });
     var dotLayer = L.layerGroup().addTo(map), cluLayer = L.layerGroup().addTo(map);
     var dots = {}, items = [], byId = {}, sel = null, timer = null;
+    var ver = 0, lastSig = '', cluKey = '', cluSingle = [];   /* ver: يزيد فقط عند تغيّر المحلات أو مواقعها أو أشكالها */
 
     function mkDot(it) {
       var m = new L.ShopDot(it.ll, { renderer: renderer });
@@ -141,19 +167,21 @@
       return m;
     }
     function sync(list) {
+      var ch = !list || list.length !== items.length;
       items = list || []; byId = {};
       var keep = {};
       items.forEach(function (it) {
         byId[it.id] = it; keep[it.id] = 1;
-        var m = dots[it.id] || (dots[it.id] = mkDot(it));
+        var m = dots[it.id] || (ch = true, dots[it.id] = mkDot(it));
         /* ⚡ لا نعيد رسم دبوس لم يتغيّر موقعه ولا شكله (كل render كان يعيد رسم كل الدبابيس) */
         var ll = m.getLatLng();
-        if (!ll || ll.lat !== +it.ll[0] || ll.lng !== +it.ll[1]) m.setLatLng(it.ll);
+        if (!ll || ll.lat !== +it.ll[0] || ll.lng !== +it.ll[1]) { ch = true; m.setLatLng(it.ll); }
         var d = opts.styleOf(it, it.id === sel), k = [d.fill, d.emoji, d.sel, d.pend, d.stroke, d.label, d.ring, d.glow, d.badge, d.tag, d.tagBg].join('|');
-        if (m._dk !== k) { m._dk = k; m.setData(d); }
+        if (m._dk !== k) { ch = true; m._dk = k; m.setData(d); }
       });
-      for (var id in dots) if (!keep[id]) { dotLayer.removeLayer(dots[id]); delete dots[id]; }
-      place();
+      for (var id in dots) if (!keep[id]) { ch = true; dotLayer.removeLayer(dots[id]); delete dots[id]; }
+      if (ch) ver++;
+      if (ch || sig() !== lastSig) place();   /* لم يتغيّر شيء ← لا إعادة توزيع ولا رسم */
     }
     function select(id) {
       var prev = sel; sel = id || null;
@@ -162,17 +190,20 @@
     }
     function schedule(ms) { clearTimeout(timer); timer = setTimeout(place, ms == null ? 60 : ms); }
 
+    function sig() { var c = map.getCenter(), s = map.getSize(); return [ver, sel, map.getZoom(), c.lat, c.lng, s.x, s.y].join('|'); }
     function place() {
       clearTimeout(timer);
+      lastSig = sig();
       var z = map.getZoom(), view = map.getBounds(), wide = view.pad(0.35);
-      var single = [];
-      cluLayer.clearLayers();
+      var single = [], ck = z >= CZ ? '' : [ver, sel, z, FastPins.color].join('|');
+      /* ⚡ التجميع يُحسب مرة لكل درجة تقريب لكل المحلات، فالسحب لا يعيد حسابه ولا رسمه */
+      if (ck && ck === cluKey) { single = cluSingle.slice(); } else {
+      cluKey = ck; cluLayer.clearLayers();
       if (z >= CZ) {
         items.forEach(function (it) { if (wide.contains(it.ll) || it.id === sel) single.push(it); });
       } else {
         var G = [];
         items.forEach(function (it) {
-          if (!wide.contains(it.ll)) return;
           if (it.id === sel) { single.push(it); return; }
           var pt = map.project(it.ll, z), g = null;
           for (var i = 0; i < G.length; i++) if (Math.abs(G[i].x - pt.x) < CELL && Math.abs(G[i].y - pt.y) < CELL) { g = G[i]; break; }
@@ -201,7 +232,8 @@
           });
           cd.addTo(cluLayer);
         });
-      }
+        cluSingle = single.slice();
+      } }
       /* إظهار/إخفاء الدبابيس المنفردة */
       var want = {};
       single.forEach(function (it) { want[it.id] = 1; });
@@ -241,6 +273,12 @@
       visible.forEach(function (it) { var f = flags[it.id]; if (dots[it.id]) dots[it.id].setFlags(f[0], f[1]); });
     }
 
+    /* خط Cairo يصل بعد أول رسم: نعيد قياس الأسماء ورسمها به مرة واحدة */
+    try {
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () {
+        widthCache.clear(); lblSpr.clear(); for (var id in dots) if (dots[id]._map) dots[id].redraw(); schedule(0);
+      });
+    } catch (e) {}
     map.on('moveend zoomend', function () { schedule(70); });
     map.on('zoomstart', function () { clearTimeout(timer); });
     map.on('resize', function () { schedule(120); });

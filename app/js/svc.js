@@ -62,7 +62,7 @@ function svcContact(p,msg){ const t=svcTel(p); return t?`<a href="tel:${t}">📞
 const svcStars=m=>m&&m.ratingCount?`★ ${(m.ratingSum/m.ratingCount).toFixed(1)} (${m.ratingCount})`:'جديد — بلا تقييم بعد';
 const svcTabs=(T,cur)=>`<div class="cl-f">${T.map(([k,v])=>`<button type="button" data-tab="${k}" class="${k===cur?'on':''}">${v}</button>`).join('')}</div>`;
 function bindTabs(go){ $('cityBody').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab)); }
-const svcImg=(src,st)=>src&&/^data:image\//.test(src)?`<img src="${esc(src)}" alt="" style="${st||'width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:6px 0'}">`:'';
+const svcImg=(src,st)=>src&&/^data:image\//.test(src)?`<img loading="lazy" decoding="async" src="${esc(src)}" alt="" style="${st||'width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:6px 0'}">`:'';
 async function svcPhoto(inp,max,limit){ const f=inp&&inp.files&&inp.files[0]; if(!f) return ''; let d=await resizeImage(f,max,.62); if(d.length>limit) d=await resizeImage(f,Math.round(max*.7),.5); if(d.length>limit) d=await resizeImage(f,Math.round(max*.45),.45); if(d.length>limit) throw new Error('img'); return d; }
 /* زر ينفّذ عملية: يتعطل أثناءها ويعرض رسالة عند الفشل */
 async function svcDo(b,fn,denied){ if(b){ if(b.disabled) return false; b.disabled=true; } try{ await fn(); return true; }catch(e){ console.error(e); fx('error'); toast(xDenied(e)&&denied?denied:'تعذّر — تحقق من الإنترنت'); if(b) b.disabled=false; return false; } }
