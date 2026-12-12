@@ -1,7 +1,7 @@
 /*
  * fastpins.js — دبابيس سريعة لـ«سوقنا بإيدك» (محلية داخل التطبيق، بدون CDN)
  * - كل المحلات تُرسم على canvas واحد (L.canvas) بدل مئات عناصر DOM
- * - تجميع خفيف بالمسافة (clustering) عند الابتعاد
+ * - تجميع (clustering) للدبابيس المتراكبة: واسع عند الابتعاد، ويضيق مع التقريب حتى يختفي — والمميز (d.top) يبقى ظاهراً فوق الجميع
  * - أسماء المحلات تُرسم فقط للمحلات الظاهرة داخل الشاشة، بدون تراكب، بعد moveend/zoomend مع debounce
  * يعتمد على Leaflet 1.9 فقط.
  */
@@ -151,14 +151,16 @@
   });
 
   /* ===== المتحكم =====
-     opts: {styleOf(item, selected) -> d, prio(item) -> رقم, onClick(id), clusterZ, labelZ, tagZ, cell, color, shouldIgnoreClick()} */
+     opts: {styleOf(item, selected) -> d (d.top = لا يدخل في التجميع), prio(item) -> رقم, onClick(id), labelZ, tagZ, shouldIgnoreClick()} */
   function FastPins(map, opts) {
     opts = opts || {};
-    var CZ = opts.clusterZ || 15, LZ = opts.labelZ || 15, TZ = opts.tagZ || 14, CELL = opts.cell || 62;
+    var LZ = opts.labelZ || 15, TZ = opts.tagZ || 14, MAXZ = map.getMaxZoom();
+    /* مسافة التجميع بالبكسل لكل تقريب: 62 من بعيد، ثم فقط ما يتراكب فعلاً (الدبوس 26px)، و0 = بلا تجميع */
+    function cell(z) { return z >= Math.min(19.5, MAXZ) ? 0 : z >= 19 ? 24 : z >= 18 ? 28 : z >= 17 ? 32 : z >= 16 ? 36 : z >= 15 ? 44 : 62; }
     var renderer = L.canvas({ padding: 0.25, tolerance: 7 });
     var dotLayer = L.layerGroup().addTo(map), cluLayer = L.layerGroup().addTo(map);
     var dots = {}, items = [], byId = {}, sel = null, timer = null;
-    var ver = 0, lastSig = '', cluKey = '', cluSingle = [];   /* ver: يزيد فقط عند تغيّر المحلات أو مواقعها أو أشكالها */
+    var ver = 0, lastSig = '', cluKey = '', cluSingle = [], cluBox = [];   /* ver: يزيد فقط عند تغيّر المحلات أو مواقعها أو أشكالها */
 
     function mkDot(it) {
       var m = new L.ShopDot(it.ll, { renderer: renderer });
@@ -176,7 +178,7 @@
         /* ⚡ لا نعيد رسم دبوس لم يتغيّر موقعه ولا شكله (كل render كان يعيد رسم كل الدبابيس) */
         var ll = m.getLatLng();
         if (!ll || ll.lat !== +it.ll[0] || ll.lng !== +it.ll[1]) { ch = true; m.setLatLng(it.ll); }
-        var d = opts.styleOf(it, it.id === sel), k = [d.fill, d.emoji, d.sel, d.pend, d.stroke, d.label, d.ring, d.glow, d.badge, d.tag, d.tagBg].join('|');
+        var d = opts.styleOf(it, it.id === sel), k = [d.fill, d.emoji, d.sel, d.pend, d.stroke, d.label, d.ring, d.glow, d.badge, d.tag, d.tagBg, d.top].join('|');
         if (m._dk !== k) { ch = true; m._dk = k; m.setData(d); }
       });
       for (var id in dots) if (!keep[id]) { ch = true; dotLayer.removeLayer(dots[id]); delete dots[id]; }
@@ -191,56 +193,96 @@
     function schedule(ms) { clearTimeout(timer); timer = setTimeout(place, ms == null ? 60 : ms); }
 
     function sig() { var c = map.getCenter(), s = map.getSize(); return [ver, sel, map.getZoom(), c.lat, c.lng, s.x, s.y].join('|'); }
+    /* التقريب الذي تنفصل عنده دبابيس المجموعة: كلها داخل الشاشة، وعلى الأقل درجة واحدة أقرب */
+    function spreadZoom(m, bb, z) {
+      var fit = map.getBoundsZoom(bb.pad(0.25)), to = Math.ceil(z + 0.5);
+      for (; to < MAXZ; to++) {
+        var C = cell(to), pts = C ? m.map(function (it) { return map.project(it.ll, to); }) : [], hit = false;
+        for (var a = 0; a < pts.length && !hit; a++) for (var b = a + 1; b < pts.length; b++) if (Math.abs(pts[a].x - pts[b].x) < C && Math.abs(pts[a].y - pts[b].y) < C) { hit = true; break; }
+        if (!hit) break;
+      }
+      return Math.min(MAXZ, Math.max(z + 1, Math.min(fit, to)));
+    }
+    function openCluster(m) {
+      var bb = L.latLngBounds(m.map(function (it) { return it.ll; }));
+      map.flyTo(bb.getCenter(), spreadZoom(m, bb, map.getZoom()), { duration: 0.4 });
+    }
+    function buildClusters(z, CELL) {
+      var G = [], top = [], single = [];
+      var rest = [];
+      items.forEach(function (it) {
+        if (it.id === sel) { single.push(it); return; }
+        (dots[it.id]._d.top ? top : rest).push(it);
+      });
+      /* ١) المميز يبقى دبوساً مستقلاً، إلا إذا تراكب مع مميز أعلى منه أولوية */
+      top.sort(function (a, b) { return opts.prio(b) - opts.prio(a); });
+      var T = [];
+      top.forEach(function (it) {
+        var p = map.project(it.ll, z);
+        for (var i = 0; i < T.length; i++) if (Math.abs(T[i].x - p.x) < 34 && Math.abs(T[i].y - p.y) < 34) { rest.push(it); return; }
+        T.push(p); single.push(it);
+      });
+      /* ٢) الباقي يُجمع بالمسافة */
+      rest.forEach(function (it) {
+        var pt = map.project(it.ll, z), g = null;
+        for (var i = 0; i < G.length; i++) if (Math.abs(G[i].x - pt.x) < CELL && Math.abs(G[i].y - pt.y) < CELL) { g = G[i]; break; }
+        if (!g) G.push(g = { x: pt.x, y: pt.y, m: [] });
+        g.m.push(it); g.x += (pt.x - g.x) / g.m.length; g.y += (pt.y - g.y) / g.m.length;
+      });
+      /* دمج المجموعات المتقاربة حتى لا تتراكب الدوائر */
+      for (var a = 0; a < G.length; a++) for (var b = G.length - 1; b > a; b--) {
+        var A = G[a], B = G[b];
+        if (Math.hypot(A.x - B.x, A.y - B.y) < CELL * 0.8) {
+          var n = A.m.length + B.m.length;
+          A.x = (A.x * A.m.length + B.x * B.m.length) / n; A.y = (A.y * A.m.length + B.y * B.m.length) / n;
+          A.m.push.apply(A.m, B.m); G.splice(b, 1);
+        }
+      }
+      cluBox = [];
+      var placed = [];
+      function hits(L0, x, y, d) { return L0.some(function (p) { return Math.hypot(x - p.x, y - p.y) < d; }); }
+      G.forEach(function (g) {
+        var n = g.m.length;
+        if (n === 1) { single.push(g.m[0]); return; }
+        var r = n < 10 ? 17 : n < 50 ? 21 : 25;
+        /* الدائرة لا تختفي تحت دبوس مميز: ننقلها إلى أقرب مكان خالٍ حوله */
+        if (hits(T, g.x, g.y, r + 20)) {
+          var ox = g.x, oy = g.y;
+          find: for (var R = 8; R <= 96; R += 8) for (var k = 0; k < 12; k++) {
+            var nx = ox + R * Math.cos(k * PI2 / 12), ny = oy + R * Math.sin(k * PI2 / 12);
+            if (!hits(T, nx, ny, r + 20) && !hits(placed, nx, ny, r + 20)) { g.x = nx; g.y = ny; break find; }
+          }
+        }
+        placed.push(g);
+        var c = map.unproject([g.x, g.y], z);
+        var cd = new L.CluDot(c, { renderer: renderer, radius: r, fillColor: FastPins.color || '#3B0730' });
+        cd._n = n; cd._pend = g.m.some(function (it) { return it.pend; });
+        cd.on('click', function () { if (!(opts.shouldIgnoreClick && opts.shouldIgnoreClick())) openCluster(g.m); });
+        cd.addTo(cluLayer); cluBox.push([c, r + 5]);
+      });
+      return single;
+    }
     function place() {
       clearTimeout(timer);
       lastSig = sig();
-      var z = map.getZoom(), view = map.getBounds(), wide = view.pad(0.35);
-      var single = [], ck = z >= CZ ? '' : [ver, sel, z, FastPins.color].join('|');
+      var z = map.getZoom(), view = map.getBounds(), wide = view.pad(0.35), CELL = cell(z);
+      var single = [], ck = CELL ? [ver, sel, z, FastPins.color].join('|') : '', added = false;
       /* ⚡ التجميع يُحسب مرة لكل درجة تقريب لكل المحلات، فالسحب لا يعيد حسابه ولا رسمه */
-      if (ck && ck === cluKey) { single = cluSingle.slice(); } else {
-      cluKey = ck; cluLayer.clearLayers();
-      if (z >= CZ) {
-        items.forEach(function (it) { if (wide.contains(it.ll) || it.id === sel) single.push(it); });
-      } else {
-        var G = [];
-        items.forEach(function (it) {
-          if (it.id === sel) { single.push(it); return; }
-          var pt = map.project(it.ll, z), g = null;
-          for (var i = 0; i < G.length; i++) if (Math.abs(G[i].x - pt.x) < CELL && Math.abs(G[i].y - pt.y) < CELL) { g = G[i]; break; }
-          if (!g) G.push(g = { x: pt.x, y: pt.y, m: [] });
-          g.m.push(it); g.x += (pt.x - g.x) / g.m.length; g.y += (pt.y - g.y) / g.m.length;
-        });
-        /* دمج المجموعات المتقاربة حتى لا تتراكب الدوائر */
-        for (var a = 0; a < G.length; a++) for (var b = G.length - 1; b > a; b--) {
-          var A = G[a], B = G[b];
-          if (Math.hypot(A.x - B.x, A.y - B.y) < CELL * 0.8) {
-            var n = A.m.length + B.m.length;
-            A.x = (A.x * A.m.length + B.x * B.m.length) / n; A.y = (A.y * A.m.length + B.y * B.m.length) / n;
-            A.m.push.apply(A.m, B.m); G.splice(b, 1);
-          }
-        }
-        G.forEach(function (g) {
-          if (g.m.length === 1) { single.push(g.m[0]); return; }
-          var c = map.unproject([g.x, g.y], z), n = g.m.length;
-          var cd = new L.CluDot(c, { renderer: renderer, radius: n < 10 ? 17 : n < 50 ? 21 : 25, fillColor: FastPins.color || '#3B0730' });
-          cd._n = n; cd._pend = g.m.some(function (it) { return it.pend; });
-          cd.on('click', function () {
-            if (opts.shouldIgnoreClick && opts.shouldIgnoreClick()) return;
-            var bb = L.latLngBounds(g.m.map(function (it) { return it.ll; }));
-            if (bb.getNorthEast().equals(bb.getSouthWest())) map.flyTo(bb.getCenter(), CZ + 1, { duration: 0.4 });
-            else map.flyToBounds(bb.pad(0.25), { maxZoom: CZ + 1, duration: 0.4 });
-          });
-          cd.addTo(cluLayer);
-        });
-        cluSingle = single.slice();
-      } }
-      /* إظهار/إخفاء الدبابيس المنفردة */
+      if (!ck || ck !== cluKey) {
+        cluKey = ck; cluLayer.clearLayers(); cluBox = []; added = true;
+        cluSingle = CELL ? buildClusters(z, CELL) : items;
+      }
+      cluSingle.forEach(function (it) { if (wide.contains(it.ll) || it.id === sel) single.push(it); });      /* إظهار/إخفاء الدبابيس المنفردة */
       var want = {};
       single.forEach(function (it) { want[it.id] = 1; });
       for (var id in dots) {
         var m = dots[id], on = dotLayer.hasLayer(m);
-        if (want[id]) { if (!on) dotLayer.addLayer(m); } else if (on) { m.setFlags(false, false); dotLayer.removeLayer(m); }
+        if (want[id]) { if (!on) { added = true; dotLayer.addLayer(m); } } else if (on) { m.setFlags(false, false); dotLayer.removeLayer(m); }
       }
+      /* المميز ثم المختار فوق الجميع (رسماً ولمساً) — فقط عند إضافة عناصر جديدة */
+      if (added) single.filter(function (it) { return it.id === sel || dots[it.id]._d.top; })
+        .sort(function (a, b) { return (a.id === sel) - (b.id === sel) || opts.prio(a) - opts.prio(b); })
+        .forEach(function (it) { dots[it.id].bringToFront(); });
       labels(single, z, view);
     }
 
@@ -249,6 +291,8 @@
       var showL = z >= LZ, showT = z >= TZ, boxes = [], visible = [];
       single.forEach(function (it) { if (view.contains(it.ll)) visible.push(it); else if (dots[it.id]) dots[it.id].setFlags(false, false); });
       visible.forEach(function (it) { it._pt = map.latLngToContainerPoint(it.ll); var r = it.id === sel ? 18 : 13; boxes.push([it._pt.x - r, it._pt.y - r, it._pt.x + r, it._pt.y + r]); });
+      /* الأسماء والشارات لا تُكتب فوق دوائر التجميع */
+      cluBox.forEach(function (c) { if (!view.contains(c[0])) return; var p = map.latLngToContainerPoint(c[0]), r = c[1]; boxes.push([p.x - r, p.y - r, p.x + r, p.y + r]); });
       visible.sort(function (a, b) { return (b.id === sel) - (a.id === sel) || opts.prio(b) - opts.prio(a); });
       function free(bx) {
         for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) return false; }
