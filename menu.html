@@ -29,6 +29,9 @@ main{max-width:640px;margin:0 auto;padding:14px}
 .msg{text-align:center;padding:40px 10px;color:#6B7280;font-weight:800}
 .get{display:block;text-align:center;margin:18px auto 8px;max-width:360px;text-decoration:none;background:linear-gradient(135deg,#14020F,#6B1153);color:#F3DE8A;font-weight:900;border-radius:18px;padding:14px;border:1px solid #D4AF37}
 footer{text-align:center;color:#9C7A1C;font-size:12px;font-weight:800;padding:10px 0 24px}
+.open-app{display:block;margin:14px auto 0;max-width:420px;text-decoration:none;background:var(--gold);color:#2A1A02;font-weight:900;font-size:17px;border-radius:18px;padding:14px 12px;box-shadow:0 8px 22px rgba(229,185,60,.45)}
+[hidden]{display:none!important}
+.web-app{display:inline-block;margin-top:8px;color:#F3DE8A;font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -37,6 +40,9 @@ footer{text-align:center;color:#9C7A1C;font-size:12px;font-weight:800;padding:10
   <h1 id="nm">…</h1>
   <p id="info"></p>
   <div class="btns" id="btns"></div>
+  <!-- 📲 4.4.5: يفتح المحل مباشرة في التطبيق (أندرويد)، أو نسخة الويب، وإن لم يكن التطبيق مثبتاً ← صفحة التحميل -->
+  <a class="open-app" id="openApp" href="download.html" hidden>📲 افتح المحل بتطبيق سوقنا بإيدك</a>
+  <a class="web-app" id="webApp" href="app/" hidden>أو افتحه بنسخة الويب بدون تحميل</a>
 </header>
 <main>
   <div id="offer"></div>
@@ -63,6 +69,16 @@ function draw(){
 /* طلب بدون مفتاح أولاً، ثم بالمفتاح إذا رُفض */
 function get(url,opt){ return fetch(url,opt).then(function(r){ if(r.ok) return r; return fetch(url+(url.indexOf('?')<0?'?':'&')+'key='+KEY,opt).then(function(r2){ if(!r2.ok) throw 0; return r2; }); }); }
 function fail(m){ document.getElementById('nm').textContent='سوقنا بإيدك'; document.getElementById('list').innerHTML='<div class="msg">'+m+'</div>'; }
+(function(){ if(!sid) return;
+  var id=sid.replace(/[^\w-]/g,'').slice(0,40), dl=new URL('download.html',location.href).href, web=new URL('app/?shop='+encodeURIComponent(id),location.href).href;
+  var A=document.getElementById('openApp'), W=document.getElementById('webApp'), android=/Android/i.test(navigator.userAgent);
+  A.hidden=false; W.hidden=false; W.href=web;
+  A.onclick=function(e){ e.preventDefault();
+    if(!android){ location.href=web; return; }   /* آيفون والكمبيوتر: نسخة الويب تفتح على صفحة المحل */
+    /* أندرويد: التطبيق مثبّت ← يفتح على المحل؛ غير مثبّت ← صفحة التحميل */
+    location.href='intent://shop?id='+encodeURIComponent(id)+'#Intent;scheme=daghara;package=iq.daghara.guide;S.browser_fallback_url='+encodeURIComponent(dl)+';end';
+    var t=Date.now(); setTimeout(function(){ if(!document.hidden&&Date.now()-t<3500) location.href=dl; },2500); };
+})();
 if(!sid) fail('رابط المنيو غير صحيح');
 else get(BASE+'/shops/'+encodeURIComponent(sid)).then(function(r){ return r.json(); }).then(function(d){
   var s=obj(d.fields); document.title='منيو '+s.name+' — سوقنا بإيدك';
