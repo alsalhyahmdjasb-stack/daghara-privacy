@@ -160,7 +160,7 @@
     var renderer = L.canvas({ padding: 0.25, tolerance: 7 });
     var dotLayer = L.layerGroup().addTo(map), cluLayer = L.layerGroup().addTo(map);
     var dots = {}, items = [], byId = {}, sel = null, timer = null;
-    var ver = 0, lastSig = '', cluKey = '', cluSingle = [], cluBox = [];   /* ver: يزيد فقط عند تغيّر المحلات أو مواقعها أو أشكالها */
+    var ver = 0, lastSig = '', cluKey = '', cluSingle = [], cluBox = [], cluGroups = [];   /* cluGroups: {ll, r, m} لكل دائرة تجميع (لحلقة القصص الذهبية) */   /* ver: يزيد فقط عند تغيّر المحلات أو مواقعها أو أشكالها */
 
     function mkDot(it) {
       var m = new L.ShopDot(it.ll, { renderer: renderer });
@@ -178,7 +178,7 @@
         /* ⚡ لا نعيد رسم دبوس لم يتغيّر موقعه ولا شكله (كل render كان يعيد رسم كل الدبابيس) */
         var ll = m.getLatLng();
         if (!ll || ll.lat !== +it.ll[0] || ll.lng !== +it.ll[1]) { ch = true; m.setLatLng(it.ll); }
-        var d = opts.styleOf(it, it.id === sel), k = [d.fill, d.emoji, d.sel, d.pend, d.stroke, d.label, d.ring, d.glow, d.badge, d.tag, d.tagBg, d.top].join('|');
+        var d = opts.styleOf(it, it.id === sel), k = [d.fill, d.emoji, d.sel, d.pend, d.stroke, d.label, d.ring, d.glow, d.badge, d.tag, d.tagBg, d.top, d.st].join('|');
         if (m._dk !== k) { ch = true; m._dk = k; m.setData(d); }
       });
       for (var id in dots) if (!keep[id]) { ch = true; dotLayer.removeLayer(dots[id]); delete dots[id]; }
@@ -258,7 +258,7 @@
         var cd = new L.CluDot(c, { renderer: renderer, radius: r, fillColor: FastPins.color || '#3B0730' });
         cd._n = n; cd._pend = g.m.some(function (it) { return it.pend; });
         cd.on('click', function () { if (!(opts.shouldIgnoreClick && opts.shouldIgnoreClick())) openCluster(g.m); });
-        cd.addTo(cluLayer); cluBox.push([c, r + 5]);
+        cd.addTo(cluLayer); cluBox.push([c, r + 5]); cluGroups.push({ ll: c, r: r + 5, m: g.m });
       });
       return single;
     }
@@ -269,7 +269,7 @@
       var single = [], ck = CELL ? [ver, sel, z, FastPins.color].join('|') : '', added = false;
       /* ⚡ التجميع يُحسب مرة لكل درجة تقريب لكل المحلات، فالسحب لا يعيد حسابه ولا رسمه */
       if (!ck || ck !== cluKey) {
-        cluKey = ck; cluLayer.clearLayers(); cluBox = []; added = true;
+        cluKey = ck; cluLayer.clearLayers(); cluBox = []; cluGroups = []; added = true;
         cluSingle = CELL ? buildClusters(z, CELL) : items;
       }
       cluSingle.forEach(function (it) { if (wide.contains(it.ll) || it.id === sel) single.push(it); });      /* إظهار/إخفاء الدبابيس المنفردة */
@@ -284,6 +284,8 @@
         .sort(function (a, b) { return (a.id === sel) - (b.id === sel) || opts.prio(a) - opts.prio(b); })
         .forEach(function (it) { dots[it.id].bringToFront(); });
       labels(single, z, view);
+      /* 4.4.5: الدبابيس المنفردة الظاهرة ودوائر التجميع — للحلقة الذهبية (قصص/بث) فوق الخريطة */
+      if (opts.onPlace) try { opts.onPlace(single, cluGroups); } catch (e) { }
     }
 
     /* الأسماء والشارات: فقط داخل الشاشة الحالية، بالأولوية، وبدون تراكب */
