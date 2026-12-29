@@ -2739,7 +2739,7 @@ const FireDB = {
     await Promise.all([...['driverLoc','courierMe','modAuth'].map(c=>db.collection(c).doc(uid).delete()),
       ...[...tk,...ow,...ca,...cl,...ev,...pp.filter(d=>d.data().status==='pending')].map(d=>d.ref.delete()),
       ...[...sr,...st].map(d=>d.ref.update({uid:'',name:'',text:''})),
-      ...cb.map(d=>d.ref.update({name:'',ownerUid:'',updatedAt:ts}))]);
+      ...cb.map(d=>d.ref.update({name:'',ownerUid:'deleted',updatedAt:ts}))]);
     /* حساب الزبون مجهول (بلا بريد ولا كلمة سر): إذا طلب Firebase دخولاً حديثاً فلا شيء يُعاد إدخاله — نخرج منه، ويبقى معرّفاً فارغاً بلا بيانات */
     try{ await u.delete(); }catch(e){ if(e&&e.code==='auth/requires-recent-login') await this.auth.signOut(); else if(!(e&&e.code==='auth/user-not-found')) throw e; }
     try{ await db.terminate(); await db.clearPersistence(); }catch(e){} },   /* نسخة Firestore المحفوظة على الجهاز */
