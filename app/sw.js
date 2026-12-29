@@ -4,7 +4,7 @@
    ٢) ملفات أخرى من نفس الموقع ليست في القائمة: stale-while-revalidate حقيقي (المحفوظ فوراً + تحديث بالخلفية)، بحد 60 ملفاً.
    ٣) 🗺️ 4.4.6 مربعات OpenStreetMap فقط: كاش محدود (400 مربع ≈ 8MB) لمدة 7 أيام حسب سياسة OSM (يحفظ ما شاهده المستخدم فقط، بلا تنزيل مسبق).
       صور Esri لا تُحفظ هنا (شروطها)، وFirestore والطقس… تمر للشبكة كالمعتاد. */
-const CACHE = 'soqna-pwa-v5-4.4.6.2-0bdb72e7ca';   // v5 (4.4.6.1): صوت أحمد وموثوقية المسار — v4 (4.4.6): التدوير والملاحة — v3 (4.4.5): الواجهة الجديدة — ارفع الرقم لإجبار تحديث الكاش
+const CACHE = 'soqna-pwa-v5-4.4.6.2-b1d801babe';   // v5 (4.4.6.1): صوت أحمد وموثوقية المسار — v4 (4.4.6): التدوير والملاحة — v3 (4.4.5): الواجهة الجديدة — ارفع الرقم لإجبار تحديث الكاش
 const RT = 'soqna-rt-v1', TILES = 'soqna-tiles-osm-v1', TILE_MAX = 400, TILE_AGE = 7 * 864e5, RT_MAX = 60;
 const FILES = ['brand/soqna-logo.png', 'fonts/cairo.css', 'fonts/cairo-arabic.woff2', 'fonts/cairo-latin.woff2', 'icons/soqna-apple-touch-180-v2.png', 'icons/soqna-favicon-32-v2.png', 'icons/soqna-favicon-48-v2.png', 'icons/soqna-icon-192-v2.png', 'icons/soqna-icon-512-v2.png', 'icons/soqna-maskable-512-v2.png', 'img/kunooz.png', 'img/kunooz-s.png', 'img/owner-as.png', 'index.html', 'js/admin.js', 'js/cities.js', 'js/errand.js', 'js/fastpins.js', 'js/nav.js', 'js/qr.js', 'js/stats.js', 'js/store.js', 'js/svc.js', 'js/techs.js', 'js/transport.js', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js', 'lib/leaflet.css', 'lib/leaflet.js', 'lib/leaflet-rotate.js', 'manifest.webmanifest', 'pwa.js'];
 
