@@ -43,6 +43,10 @@
     return c;
   }
   var noTf = { _drawing: true, _fillStroke: L.Canvas.prototype._fillStroke }, notEmpty = function () { return false; };
+  /* 🧭 4.4.6 تدوير الخريطة (leaflet-rotate): الـ canvas يلف مع الخريطة، فنرسم كل دبوس واسمه ورقمه ملفوفاً بالعكس
+     حول مركزه — تبقى الكتابة عدلة ومقروءة بأي اتجاه، واللمس يُحسب بنفس الزاوية */
+  function bearingOf(layer) { var m = layer && layer._map; return (m && m._rotate && m._bearing) || 0; }
+  function toScreen(v, b) { var c = Math.cos(b), s = Math.sin(b); return { x: v.x * c - v.y * s, y: v.x * s + v.y * c }; }
   function pinSprite(d, r, opt) {
     var H = d.glow ? 38 : 30;
     return sprite(pinSpr, 160, [r, opt.fillColor, opt.color, d.emoji, d.badge, d.ring, d.glow, d.pend].join('|'), H * 2, H * 2, function (ctx) {
@@ -105,21 +109,24 @@
       var left = r + w + 5, right = r + w + 5, top = r + w + 5, bottom = r + w + 5;
       if (this._lbl) right += this.labelW() + 10;
       if (this._tag) { top += 26; var tw = this.tagW() / 2; left = Math.max(left, tw + 2); right = Math.max(right, tw + 2); }
+      if (bearingOf(this)) { var mx = Math.max(left, right, top, bottom); left = right = top = bottom = mx; }   /* ملفوف: الاسم قد يكون بأي اتجاه */
       this._pxBounds = new L.Bounds(p.subtract([left, top]), p.add([right, bottom]));
     },
     _containsPoint: function (p) {
       var c = this._point, r = this._radius + this._clickTolerance();
       if (p.distanceTo(c) <= r) return true;
-      if (this._lbl) { /* الضغط على الاسم يفتح المحل أيضاً */
-        var x0 = c.x + this._radius + 4, w = this.labelW() + 4;
-        if (p.x >= x0 && p.x <= x0 + w && Math.abs(p.y - c.y) <= 11) return true;
+      if (this._lbl) { /* الضغط على الاسم يفتح المحل أيضاً (بإحداثيات الشاشة إن كانت الخريطة ملفوفة) */
+        var v = toScreen({ x: p.x - c.x, y: p.y - c.y }, bearingOf(this));
+        var x0 = this._radius + 4, w = this.labelW() + 4;
+        if (v.x >= x0 && v.x <= x0 + w && Math.abs(v.y) <= 11) return true;
       }
       return false;
     },
     _updatePath: function () {
-      var rd = this._renderer, ctx = rd._ctx, d = this._d || {}, p = this._point, r = this._radius;
+      var rd = this._renderer, ctx = rd._ctx, d = this._d || {}, p = this._point, r = this._radius, b = bearingOf(this);
       if (!rd._drawing || this._empty()) return;
       ctx.save();
+      if (b) { ctx.translate(p.x, p.y); ctx.rotate(-b); p = { x: 0, y: 0 }; }
       var sp = pinSprite(d, r, this.options); ctx.drawImage(sp, p.x - sp._w / 2, p.y - sp._h / 2, sp._w, sp._h);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       /* شارة فوق الدبوس: عرض / مباشر / خفارة */
@@ -145,6 +152,7 @@
       rd._updateCircle(this);
       ctx.fillStyle = '#F3DE8A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '900 ' + (r > 20 ? 15 : 13) + 'px Cairo, sans-serif';
+      var b = bearingOf(this); if (b) { ctx.translate(p.x, p.y); ctx.rotate(-b); p = { x: 0, y: 0 }; }   /* الرقم عدل والخريطة ملفوفة */
       ctx.fillText(String(this._n), p.x, p.y + 1);
       ctx.restore();
     }
@@ -328,6 +336,7 @@
     map.on('moveend zoomend', function () { schedule(70); });
     map.on('zoomstart', function () { clearTimeout(timer); });
     map.on('resize', function () { schedule(120); });
+    map.on('rotate', function () { schedule(150); });   /* 🧭 4.4.6 بعد التدوير: إعادة توزيع الأسماء بلا تراكب حسب الاتجاه الجديد */
     return { sync: sync, select: select, refresh: function () { place(); }, dots: dots, renderer: renderer,
       redraw: function () { for (var id in dots) if (dots[id]._map) dots[id].redraw(); },
       isDot: function (layer) { return layer instanceof L.ShopDot || layer instanceof L.CluDot; } };

@@ -27,7 +27,7 @@ function stAdd(p,n){ const a=stCart(), x=a.find(y=>y.id===p.id), max=Math.min(+p
   if((x?x.qty:0)+n>max){ toast('المتوفر: '+arN(max,'قطعة واحدة','قطعتان','قطع')); return false; }
   if(x) x.qty+=n; else a.push({id:p.id,qty:n}); stCartSave(a); fx('pop'); return true; }
 function stGuar(){ const t=String(ST_CFG.guar||ST_GUAR).replace(/\{X\}/g,String(ST_CFG.days||7)); return `<div class="kz-g"><b>🛡️ ضمان كنوز</b>${esc(t)}</div>`; }
-function stPage(t,sub,draw){ stCss(); if(ST_O.un){ ST_O.un(); ST_O={id:null,un:null}; } svcPage('💎',t,sub,draw||(()=>{})); $('cityIco').innerHTML='<img class="kz-logo" src="img/kunooz.png" alt="كنوز">'; }
+function stPage(t,sub,draw){ stCss(); if(ST_O.un){ ST_O.un(); ST_O={id:null,un:null}; } svcPage('💎',t,sub,draw||(()=>{})); $('cityIco').innerHTML='<img loading="lazy" decoding="async" class="kz-logo" src="img/kunooz.png" alt="كنوز">'; }
 async function stLoad(){ if(!LIVE) stSeed(); const [a,c]=await Promise.all([DB.xList('store',isAdmin?[]:[['on','==',true]]), DB.getStoreCfg().catch(()=>null), loadPay(), PLUS===null?loadPlus():0]);
   ST_P=a.sort((x,y)=>(+y.qty>0)-(+x.qty>0)||y.createdAt-x.createdAt); ST_CFG=c||{}; }
 function stSeed(){ const S=LocalDB._xs(); if(S.store) return; const n=Date.now(), m=(id,name,cat,price,old,qty,badge,h)=>({name,desc:'منتج تجريبي لعرض شكل المتجر.',cat,price,old,qty,badge,offerUntil:h?n+h*36e5:0,on:true,thumb:'',sold:0,ratingSum:0,ratingCount:0,lastOrder:'',lastRev:'',createdAt:n,updatedAt:n});
@@ -91,7 +91,7 @@ async function openStoreProduct(id){
   $('cityBody').innerHTML=`<div class="kz-gal" id="kzGal"><div>${stPic(p.thumb,stIco(p))}</div></div><small id="kzGn" style="display:block;text-align:center;color:var(--muted);font-weight:800"></small>
     <h3 style="margin:8px 0 2px;color:var(--ink)">${esc(p.name)}</h3><small style="font-weight:800;color:var(--muted)">${ST_CATS[p.cat]||''}${ST_BADGE[p.badge]?' • '+ST_BADGE[p.badge]:''}${+p.sold>0?' • بيع منه '+(+p.sold):''}${stStars(p)?' • '+stStars(p):''}</small>
     <div style="margin:6px 0;font-size:20px">${stPriceHtml(p).replace('class="kz-pr"','class="kz-pr" style="font-size:20px"')}</div>
-    ${pl?`<div class="plus-box">⭐ سعرك مع سوق بلس: ${iqd(stPrice(p)-pl)}</div>`:!isPlus()&&stPct()?`<small style="font-weight:800;color:var(--muted)">⭐ مشتركو سوق بلس يوفّرون ${stPct()}%</small>`:''}
+    ${pl?`<div class="plus-box">⭐ سعرك مع سوق بلس: ${iqd(stPrice(p)-pl)}</div>`:!isPlus()&&plusSale()&&stPct()?`<small style="font-weight:800;color:var(--muted)">⭐ مشتركو سوق بلس يوفّرون ${stPct()}%</small>`:''}
     ${stLive(p)?`<div class="kz-lim"><span>⏳ ينتهي العرض بعد</span><span data-cd="${+p.offerUntil}" dir="ltr">--:--:--</span></div>`:''}
     <p style="white-space:pre-line;font-size:14px;line-height:1.9;margin:6px 0">${esc(p.desc||'')}</p>
     ${max>0?`<div class="kz-l"><div class="x"><b>الكمية</b><small class="${max<=3?'kz-low':''}">المتوفر: ${+p.qty}</small></div><div class="kz-n"><button type="button" data-n="-1">−</button><b id="kzN">1</b><button type="button" data-n="1">＋</button></div></div><button class="primary" type="button" id="kzAdd">🛒 أضف للسلة</button>`:'<div class="cr-lock">نفدت الكمية — تابعنا، سنوفّره قريباً</div>'}
@@ -152,7 +152,7 @@ function drawStoreOrder(){
   const flow=['new','preparing','onway','delivered'], ci=flow.indexOf(o.status), ic=['🆕','📦','🛵','✅'], lb=['استلمنا طلبك','التجهيز','في الطريق','وصل'], cr=COURIERS.find(c=>c.id===o.courierId), home=o.lat?[o.lat,o.lng]:null, live=o.status==='onway'?crLL(o):null, B=[];
   const pend=claimPend(S.cl,'st_'+o.id), needPay=S.role==='cust'&&o.pay==='epay'&&!o.paid&&stOpen(o);
   if(S.role==='cust'){ if(cr&&cr.phone&&stOpen(o)) B.push(svcContact(cr.phone,'بخصوص طلبي من كنوز #'+oNum(o.id))); if(o.status==='new'&&!o.paid) B.push('<button class="bad" type="button" data-so="cancel" style="grid-column:1/-1">✕ إلغاء الطلب</button>'); }
-  else { if(home&&stOpen(o)) B.push(`<a class="nav" target="_blank" rel="noopener" href="${navToLL(home)}">🧭 الطريق إلى الزبون</a>`); if(o.status==='preparing') B.push('<button class="pri" type="button" data-so="onway">🛵 استلمت الطلب وانطلقت</button>');
+  else { if(home&&stOpen(o)) B.push(`<a class="nav" target="_blank" rel="noopener" href="${navToLL(home)}">🧭 الطريق إلى الزبون</a>`,wdBtn(home,o.name||'الزبون','🧭 وصّلني للزبون')); if(o.status==='preparing') B.push('<button class="pri" type="button" data-so="onway">🛵 استلمت الطلب وانطلقت</button>');
     if(o.status==='onway') B.push(`<button class="pri" type="button" data-so="delivered">✅ تم التسليم</button><button type="button" data-so="share">${CR_WATCH&&CR_OID===o.id?'📡 موقعك يُشارَك مع الزبون':'📡 شارك موقعي'}</button>`); if(stOpen(o)) B.push(svcContact(o.phone,'مرحباً، معك مندوب كنوز بخصوص طلبك #'+oNum(o.id))); }
   $('stBody').innerHTML=`<div class="od-steps">${o.status==='cancelled'?'<div class="on" style="flex:1"><i>✕</i>الطلب ملغى</div>':flow.map((k,i)=>`<div class="${i<=ci?'on':''} ${i===ci&&ci<3?'cur':''}"><i>${ic[i]}</i>${lb[i]}</div>`).join('')}</div>
     ${live&&home?`<div class="od-eta">🛵 المندوب على بُعد ${(km(live,home)*1.3).toFixed(1)} كم</div>`:''}
@@ -247,7 +247,7 @@ async function openStoreForm(p,cost){
     <label>الوصف</label><textarea id="kfD" rows="4" maxlength="600" placeholder="المواصفات، اللون، محتويات العلبة…">${esc(p?p.desc||'':'')}</textarea>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kfOn" style="width:auto" ${!p||p.on!==false?'checked':''}> ظاهر في المتجر</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kfPush" style="width:auto"> 📣 أرسل إشعار «منتج جديد» لكل المستخدمين</label>
     <div class="err" id="kfE"></div><button class="primary" type="button" id="kfS">💾 ${p?'حفظ التعديل':'نشر المنتج'}</button>${p?'<button class="ghost" type="button" id="kfX" style="color:#B91C1C">🗑 حذف المنتج</button>':''}<button class="ghost" type="button" id="kzBack">‹ رجوع</button></div>`;
-  const ph=()=>{ $('kfP').innerHTML=F.imgs.map((x,i)=>`<div><img src="${esc(x)}" alt=""><button type="button" data-x="${i}">✕</button></div>`).join(''); $('kfP').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ F.imgs.splice(+b.dataset.x,1); F.dirty=true; ph(); }); }; ph();
+  const ph=()=>{ $('kfP').innerHTML=F.imgs.map((x,i)=>`<div><img loading="lazy" decoding="async" src="${esc(x)}" alt=""><button type="button" data-x="${i}">✕</button></div>`).join(''); $('kfP').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ F.imgs.splice(+b.dataset.x,1); F.dirty=true; ph(); }); }; ph();
   const add=async e=>{ const fs=[...(e.target.files||[])], el=e.target; if(!fs.length||F.busy) return; F.busy=true; $('kfE').textContent='جاري تجهيز الصور…';
     for(const f of fs){ if(F.imgs.length>=5){ toast('الحد 5 صور'); break; } try{ F.imgs.push(await stShrink(f,[[900,.72],[800,.62],[640,.55],[480,.5]],180000)); F.dirty=true; }catch(x){ console.error(x); toast('تعذّرت قراءة صورة'); } }
     F.busy=false; el.value=''; if($('kfE')&&STF===F){ $('kfE').textContent=''; ph(); } };

@@ -26,7 +26,7 @@ function drawErFees(){ const b=numIn('erBudget'), r=numIn('erRide'), f=errFee();
   $('erFees').innerHTML=`<div class="fee-box">${b?`<div><span>💰 ثمن الغرض (تقريبي)</span><span>${fmtPrice(b)}</span></div>`:''}
     <div><span>🛵 أجرة التوصيل للمندوب</span><span>${fmtPrice(r)}</span></div>${feeLine(f,isPlus())}
     <div class="tt"><span>الإجمالي ${b?'التقريبي ':''}عند الاستلام</span><span>${fmtPrice(b+r+f)}</span></div>
-    <small>تدفع للمندوب نقداً عند الاستلام${b?' حسب الوصل الفعلي للغرض':''}. لا تُحتسب أي رسوم إذا أُلغي المشوار.</small></div>`; }
+    <small>تدفع للمندوب نقداً عند الاستلام${b?' حسب الوصل الفعلي للغرض':''}.${f?' لا تُحتسب أي رسوم إذا أُلغي المشوار.':''}</small></div>`; }
 function startErPick(k){ erPickMode=k; hide('ovCity'); renderCartBar();
   ['pickbar','pickctl'].forEach(i=>$(i).classList.add('show')); $('sheet').style.display='none'; $('fabs').style.display='none';
   const go=ll=>{ try{ map.setView(ll,18); }catch(e){} }; if(ERD[k]||meLL) go(ERD[k]||meLL);
@@ -59,7 +59,7 @@ function errOffersHtml(){
   if(!ERR_NEW.length) return '';
   return `<h4 style="margin:4px 0 8px">📦 مشاوير متاحة (${ERR_NEW.length}) — أول من يقبل</h4>`+ERR_NEW.map(e=>`<div class="er-of"><b>${esc(e.desc)}</b><br>📍 من: ${esc(errPickT(e))}<br>🏠 إلى: ${esc(errDropT(e))}
       ${e.pLat&&e.lat?`<br>📏 المسافة ~${(km([e.pLat,e.pLng],[e.lat,e.lng])*1.3).toFixed(1)} كم`:''}${+e.budget?`<br>💰 ثمن الغرض ~${fmtPrice(e.budget)} (يدفعه لك الزبون عند التسليم)`:''}
-      <br>🛵 أجرتك: <b>${fmtPrice(e.ride)}</b> • 🧾 رسوم للتطبيق: ${+e.serviceFee?fmtPrice(e.serviceFee):'⭐ معفى'} • 🕘 ${timeAgo(e.createdAt)}
+      <br>🛵 أجرتك: <b>${fmtPrice(e.ride)}</b> • 🧾 رسوم للتطبيق: ${+e.serviceFee>0?fmtPrice(e.serviceFee):e.plus?'⭐ معفى':'مجاناً 🎉'} • 🕘 ${timeAgo(e.createdAt)}
       <button class="primary" type="button" data-ea="${e.id}" style="background:${ERR_GRAD}">✋ أقبل المشوار</button></div>`).join('');
 }
 function bindErrOffers(root){ root.querySelectorAll('[data-ea]').forEach(b=>b.onclick=async()=>{ b.disabled=true; b.textContent='جاري القبول…';
@@ -84,8 +84,8 @@ function drawErrand(){
     if(cr&&cr.phone) B.push(`<a href="tel:${tel(cr.phone)}">📞 المندوب ${esc(cr.name)}</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum({phone:cr.phone})}?text=${encodeURIComponent('بخصوص مشواري #'+oNum(e.id)+' من تطبيق '+APP.name)}">💬 واتساب</a>`);
     if(e.status==='new') B.push('<button class="bad" data-ev="cancel" style="grid-column:1/-1">✕ إلغاء المشوار</button>');
   } else {
-    if(e.status==='preparing'&&pk) B.push(`<a class="nav" target="_blank" rel="noopener" href="${navToLL(pk)}">🧭 الطريق إلى الاستلام</a>`);
-    if(['preparing','onway'].includes(e.status)&&home) B.push(`<a class="nav" target="_blank" rel="noopener" href="${navToLL(home)}">🧭 الطريق إلى الزبون</a>`);
+    if(e.status==='preparing'&&pk) B.push(`<a class="nav" target="_blank" rel="noopener" href="${navToLL(pk)}">🧭 الطريق إلى الاستلام</a>`); if(e.status==='preparing'&&pk) B.push(wdBtn(pk,'الاستلام','🧭 وصّلني للاستلام'));
+    if(['preparing','onway'].includes(e.status)&&home) B.push(`<a class="nav" target="_blank" rel="noopener" href="${navToLL(home)}">🧭 الطريق إلى الزبون</a>`); if(['preparing','onway'].includes(e.status)&&home) B.push(wdBtn(home,e.name||'الزبون','🧭 وصّلني للزبون'));
     if(e.status==='preparing') B.push('<button class="pri" data-ev="go">🛵 استلمت الغرض وانطلقت</button>');
     if(e.status==='onway') B.push(`<button class="pri" data-ev="done">✅ تم التسليم</button><button class="${CR_WATCH&&CR_OID===e.id?'':'bad'}" data-ev="share">${CR_WATCH&&CR_OID===e.id?'📡 موقعك يُشارَك مع الزبون':'📡 شارك موقعي'}</button>`);
     if(e.phone) B.push(`<a href="tel:${tel(e.phone)}">📞 الزبون</a>`);
